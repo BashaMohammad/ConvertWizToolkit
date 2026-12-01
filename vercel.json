@@ -32,8 +32,18 @@
       "permanent": false
     },
     {
-      "source": "/blog/:path*",
-      "destination": "/",
+      "source": "/blog/url-shortening-social-media-strategy",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/index",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/view-tracker.js",
+      "destination": "/blog",
       "permanent": true
     },
     {

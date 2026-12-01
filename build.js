@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { CATS, TOOLS } = require('./src/registry');
 const { EXAMS, CHECKED } = require('./src/exams');
 const LANDINGS = require('./src/landings')(EXAMS);
+const GUIDES = require('./src/guides');
 const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
 // Official ConvertWiz social profiles (shown in the footer and in Organization sameAs). Add new ones here.
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@Convertwiz'], ['X (Twitter)', 'https://x.com/ConvertwizApp']];
@@ -49,7 +50,7 @@ function shell(bodyAttr, main) {
 <footer><div class="wrap"><div class="cols">
 <div><b>ConvertWiz</b>Free, fast and private online tools. Files are processed on your device.<br><br>© ${YEAR} ConvertWiz</div>
 ${Object.values(CATS).slice(0, 3).map(c => `<div><b>${c.name}</b>${TOOLS.filter(t => CATS[t.c] === c).slice(0, 6).map(t => `<a href="/${t.s}">${t.n}</a>`).join('')}</div>`).join('')}
-<div><b>Company</b><a href="/about">About</a><a href="/pro">ConvertWiz Pro</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
+<div><b>Company</b><a href="/about">About</a><a href="/blog">Guides</a><a href="/pro">ConvertWiz Pro</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
 </div></div></footer>
 <dialog id="sd" aria-label="Search tools"><input type="search" placeholder="Search ${TOOLS.length} tools… e.g. compress, GST, PDF" aria-label="Search"><ul></ul></dialog>
 <script src="${A('app.js')}" defer></script>`;
@@ -186,6 +187,24 @@ ${Object.entries(CATS).map(([k, c]) => `<section data-cat="${k}"><div class="sec
   write('index.html', head({ title: 'ConvertWiz – Free Online Tools: Image, PDF, GST, EMI & Unit Converters', desc: `${TOOLS.length} free online tools: compress images to a target KB, resize exam photos, merge PDFs, GST, EMI and income tax calculators, and unit and currency converters. Fast, private and no sign-up.`, url: '/', ld }) + shell('', main) + '</body></html>');
 }
 
+// ---------- guides (/blog/<slug>, src/guides.js) ----------
+const fmtDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const mins = h => Math.max(2, Math.round(h.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200));
+for (const g of GUIDES) {
+  const url = '/blog/' + g.s, tools = g.tools.map(x => bySlug[x]).filter(Boolean);
+  const ld = [{ '@type': 'Article', headline: g.h1, description: g.desc, url: SITE + url, datePublished: g.upd, dateModified: g.upd, inLanguage: 'en-IN', author: { '@type': 'Organization', name: 'ConvertWiz', url: SITE }, publisher: { '@type': 'Organization', name: 'ConvertWiz', url: SITE } },
+    crumb([['Home', '/'], ['Guides', '/blog'], [g.h1, url]]), ...(g.faq ? [faqLd(g.faq)] : [])];
+  const main = `<div class="crumb"><a href="/">Home</a> › <a href="/blog">Guides</a></div>
+<article class="prose guide"><h1>${esc(g.h1)}</h1><p class="meta">Updated ${fmtDate(g.upd)} · ${mins(g.body)} min read</p><p class="lead">${esc(g.lead)}</p>
+${g.body}
+${g.faq ? `<h2>Frequently asked questions</h2>${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}` : ''}</article>
+<h2>Tools in this guide</h2><div class="grid">${tools.map(card).join('')}</div>
+<h2>More guides</h2><ul class="guide-list">${GUIDES.filter(x => x !== g).slice(0, 5).map(x => `<li><a href="/blog/${x.s}">${esc(x.h1)}</a></li>`).join('')}</ul>`;
+  write('blog/' + g.s + '.html', head({ title: g.title + ' | ConvertWiz', desc: g.desc, url, ld }) + shell('', main) + '</body></html>');
+}
+write('blog.html', head({ title: 'Guides – Images, PDFs, Forms & Money | ConvertWiz', desc: 'Practical, India-focused guides: compressing photos for forms, DPI for printing, Instagram sizes, land units, currency charges, QR codes and more.', url: '/blog', ld: [crumb([['Home', '/'], ['Guides', '/blog']])] }) + shell('', `<div class="crumb"><a href="/">Home</a></div><h1>Guides</h1><p class="lead">Short, practical explanations of the things our tools help with. No fluff – each guide links straight to the tool you need.</p>
+<div class="guide-cards">${GUIDES.map(g => `<a class="gcard" href="/blog/${g.s}"><b>${esc(g.h1)}</b><span>${esc(g.desc)}</span><small>${mins(g.body)} min read</small></a>`).join('')}</div>`) + '</body></html>');
+
 // ---------- info pages ----------
 const page = (slug, title, desc, body, noindex) => write(slug + '.html', head({ title: title + ' | ConvertWiz', desc, url: '/' + slug, noindex }) + shell('', `<div class="crumb"><a href="/">Home</a></div><article class="prose"><h1>${title}</h1>${body}</article>`) + '</body></html>');
 page('about', 'About ConvertWiz', 'ConvertWiz offers free, private online tools for images, PDFs, finance and unit conversion, built for India.', `
@@ -216,7 +235,7 @@ page('terms', 'Terms of Use & Disclaimer', 'Terms of use and disclaimer for Conv
 write('404.html', head({ title: 'Page not found | ConvertWiz', desc: 'Page not found', url: '/404', noindex: true }) + shell('', `<section class="hero"><h1>404 – Page not found</h1><p class="lead">The page you're looking for doesn't exist or has moved. Try searching for the tool you need:</p><div class="bigsearch"><input id="q" type="search" placeholder="Search tools…" aria-label="Filter tools"></div></section><div class="grid">${TOOLS.map(card).join('')}</div>`) + '</body></html>');
 
 // ---------- machine files ----------
-const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.map(l => ['/' + l.s, '0.6']), ['/about', '0.3'], ['/pro', '0.4'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
+const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/pro', '0.4'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
 write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` : `User-agent: *\nDisallow: /\n`);
 write('ads.txt', 'google.com, pub-2287734666559045, DIRECT, f08c47fec0942fa0\n');
 write('search-index.json', JSON.stringify([...TOOLS.map(t => ({ s: t.s, n: t.n, e: t.e, c: CATS[t.c].name, k: t.t + ' ' + t.d, p: t.pop ? 1 : 0 })), ...EXAMS.map(e => ({ s: e.s, n: e.n + ' photo & signature size', e: '🎓', c: 'Exam photo sizes', k: e.full + ' ' + e.n + ' photo signature size exam form', p: 0 }))]));

@@ -207,3 +207,8 @@ main{overflow-x:clip}
 
 /* "Show all" chip expander: a quiet text link, not a card */
 details.more-chips{background:none;border:0;padding:0;margin:10px 0 0}details.more-chips>summary{display:inline-flex;gap:6px;font-size:14px;font-weight:600;color:var(--pri);justify-content:flex-start}details.more-chips>summary:after{content:"▾";font-size:12px;color:var(--pri)}details.more-chips[open]>summary:after{content:"▴"}details.more-chips[open]>summary{margin-bottom:2px}
+/* guides (/blog) */
+.guide .meta{color:var(--mut);font-size:14px;margin:-4px 0 10px}.guide h2{margin-top:30px}.guide .answer{margin:14px 0}.guide ol.steps li,.guide ul li{margin:6px 0}
+.guide-list{padding-left:18px}.guide-list li{margin:8px 0}
+.guide-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:18px}
+.gcard{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;transition:border-color .15s}.gcard:hover{border-color:var(--pri)}.gcard span{color:var(--mut);font-size:14px;line-height:1.45}.gcard small{color:var(--pri);font-weight:600}
