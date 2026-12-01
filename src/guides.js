@@ -1,7 +1,7 @@
 // Long-form guides served at /blog/<slug> (the old Replit blog URLs, so existing links keep working).
 // Rules: no invented stories, testimonials or statistics. Facts come from the tools' own formulas or from
 // official / reputable sources checked on the date in `upd`. Every guide links to the tools it explains.
-const T = (head, rows) => `<div class="scroll"><table class="sched"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const T = (head, rows) => `<div class="scroll full"><table class="sched"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const UPD = '2026-12-02';
 
 module.exports = [

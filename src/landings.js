@@ -8,7 +8,7 @@ const fmt = (n, d) => !isFinite(n) ? '—' : d != null ? new Intl.NumberFormat('
 const rs = n => '₹' + fmt(Math.round(n));
 const lakh = n => n >= 1e7 ? fmt(n / 1e7, 2) + ' crore' : fmt(n / 1e5, 2) + ' lakh';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const table = (head, rows, cls = 'sched') => `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const table = (head, rows, cls = 'sched') => `<div class="scroll full"><table class="${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
 function loadCalc() {
   const CW = { el: () => ({}), fmt, rs, tools: {} };
@@ -46,7 +46,8 @@ module.exports = function landings(EXAMS) {
           'Crop away empty background before compressing – fewer pixels means more detail for your face or signature.',
           'If the form also has a minimum size, use the Exam Photo & Signature Resizer, which keeps the file between the minimum and maximum.',
           'PNG screenshots compress much better once converted to JPG, which this tool does automatically.'].map(t => `<li>${t}</li>`).join('')}</ul>`,
-      faq: [[`How do I reduce a photo to ${K} on mobile?`, `Open this page, tap "Choose", pick the photo from your gallery and tap Download. The ${K} target is already set and the photo is processed on your phone.`],
+      faq: [[`How do I reduce JPG size to ${K} without losing quality?`, `Resize the photo to the pixel size the form asks for first, then compress it here. With fewer pixels the tool can keep a higher quality and still stay under ${K}.${kb <= 50 ? ' For a signature, crop away the empty paper around it first.' : ''}`],
+        [`How do I reduce a photo to ${K} on mobile?`, `Open this page, tap "Choose", pick the photo from your gallery and tap Download. The ${K} target is already set and the photo is processed on your phone.`],
         kb >= 1000 ? [`Is ${K} the same as ${fmt(kb * 1024 * 1.024)} bytes?`, `Some systems count 1 MB as 1,048,576 bytes (${fmt(kb * 1024 * 1.024)} bytes for ${K}), most portals use 1,000,000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`] : [`Is ${kb} KB the same as ${fmt(kb * 1024)} bytes?`, `Some systems use 1 KB = 1024 bytes (${fmt(kb * 1024)} bytes), most portals use 1000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`]],
       rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
   }
@@ -160,8 +161,8 @@ module.exports = function landings(EXAMS) {
   for (const g of cgs) {
     const near = cgs.filter(x => Math.abs(x - g) <= 0.55 && x !== g);
     P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g }, top: Math.round(g * 10) % 5 === 0,
-      title: `${g.toFixed(1)} CGPA to Percentage = ${fmt(9.5 * g, 2)}% (CBSE), VTU & Anna Univ`,
-      desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE, ${fmt(10 * g - 7.5, 2)}% under VTU's older schemes and ${fmt(10 * g, 2)}% for VTU 2022 and Anna University. Official formulas.`,
+      title: `${g.toFixed(1)} CGPA in Percentage (CBSE ${fmt(9.5 * g, 2)}%) – VTU, Anna Univ & Other Formulas`,
+      desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE, but universities use different formulas – see the value for VTU, Anna University and others, a nearby-CGPA table and a converter for any formula.`,
       h1: `${g.toFixed(1)} CGPA to Percentage`, nav: g.toFixed(1),
       lead: `${g.toFixed(1)} CGPA converted with each board's or university's own published formula. Pick yours in the converter below.`,
       answer: `<b>${g.toFixed(1)} CGPA = ${fmt(9.5 * g, 2)}%</b> in CBSE (9.5 × CGPA). For universities it depends on the regulations – see the table.`,
@@ -178,14 +179,14 @@ module.exports = function landings(EXAMS) {
   const ftin = cm => { const inch = cm / 2.54, ft = Math.floor(inch / 12), r = inch - ft * 12; return r >= 11.95 ? [ft + 1, 0] : [ft, Math.round(r * 10) / 10]; };
   for (let cm = CM0; cm <= CM1; cm++) {
     const [ft, inch] = ftin(cm), s = `${cm}-cm-in-feet`;
-    const near = []; for (let x = cm - 5; x <= cm + 5; x++) if (x !== cm) near.push(x);
+    const near = []; for (let x = cm - 8; x <= cm + 8; x++) near.push(x);
     P.push({ s, fam: 'cm', tool: 'height-converter', pre: { val: cm, def: ['cm', 'ft'], ft, inch: Math.round(inch) }, top: cm >= 150 && cm <= 190 && cm % 5 === 0,
-      title: `${cm} cm in Feet = ${ft} ft ${fmt(inch, 1)} in (${fmt(cm / 30.48, 2)} ft) – Height`,
-      desc: `${cm} cm height is ${ft} feet ${fmt(inch, 1)} inches, or ${fmt(cm / 30.48, 2)} feet (${fmt(cm / 2.54, 1)} inches). Table of nearby heights and an instant cm ↔ feet converter.`,
+      title: `${cm} cm in Feet and Inches (${ft}′${fmt(inch, 1)}″) – Height Chart & Converter`,
+      desc: `${cm} cm is ${ft} feet ${fmt(inch, 1)} inches. See a height chart from ${cm - 8} to ${cm + 8} cm in feet, inches and metres, and convert any height instantly.`,
       h1: `${cm} cm in Feet and Inches`, nav: `${cm} cm`,
       lead: `${cm} centimetres converted to feet and inches, with nearby heights.`,
       answer: `<b>${cm} cm = ${ft} ft ${fmt(inch, 1)} in</b> (${fmt(cm / 30.48, 2)} feet, ${fmt(cm / 2.54, 1)} inches, ${fmt(cm / 100, 2)} m).`,
-      body: `<h2>Nearby heights</h2>${table(['Centimetres', 'Feet and inches', 'Feet (decimal)'], near.map(x => { const [f, i] = ftin(x); return [x >= CM0 && x <= CM1 ? `<a href="/${x}-cm-in-feet">${x} cm</a>` : x + ' cm', `${f} ft ${fmt(i, 1)} in`, fmt(x / 30.48, 2)]; }))}
+      body: `<h2>Height chart: ${cm - 8}–${cm + 8} cm</h2>${table(['Centimetres', 'Feet and inches', 'Metres'], near.map(x => { const [f, i] = ftin(x); const c = x === cm ? `<b>${x} cm</b>` : x >= CM0 && x <= CM1 ? `<a href="/${x}-cm-in-feet">${x} cm</a>` : x + ' cm'; return [c, x === cm ? `<b>${f} ft ${fmt(i, 1)} in</b>` : `${f} ft ${fmt(i, 1)} in`, (x / 100).toFixed(2)]; }))}
 <p class="note">1 inch = 2.54 cm exactly, and 1 foot = 12 inches = 30.48 cm.</p>`,
       faq: [[`How tall is ${cm} cm in feet?`, `${cm} cm is ${ft} feet ${fmt(inch, 1)} inches, or ${fmt(cm / 30.48, 2)} feet.`], [`How do I convert cm to feet?`, `Divide by 2.54 to get inches, then divide by 12: the whole number is feet and the remainder is inches.`]],
       rel: [150, 155, 160, 165, 170, 175, 180, 185, 190].filter(x => x !== cm).map(x => [`/${x}-cm-in-feet`, `${x} cm`]) });
@@ -193,12 +194,12 @@ module.exports = function landings(EXAMS) {
   for (let ti = TI0; ti <= TI1; ti++) {
     const ft = Math.floor(ti / 12), inch = ti % 12, cm = ti * 2.54, s = `${ft}-feet-${inch}-inches-in-cm`;
     P.push({ s, fam: 'ftin', tool: 'height-converter', pre: { ft, inch, val: Math.round(cm * 10) / 10 }, top: ti >= 58 && ti <= 72 && ti % 2 === 0,
-      title: `${ft} Feet ${inch} Inches in cm = ${fmt(cm, 2)} cm (${fmt(cm / 100, 2)} m)`,
-      desc: `${ft} ft ${inch} in (${ft}′${inch}″) height is ${fmt(cm, 2)} cm, or ${fmt(cm / 100, 2)} metres. Table of nearby heights and an instant feet ↔ cm converter.`,
+      title: `${ft} Feet ${inch} Inches in cm (${fmt(cm, 1)} cm) – Height Chart & Converter`,
+      desc: `${ft}′${inch}″ is ${fmt(cm, 2)} cm (${fmt(cm / 100, 2)} m). See a height chart of nearby heights in cm and metres, and convert any height instantly.`,
       h1: `${ft} Feet ${inch} Inches in cm`, nav: `${ft}′${inch}″`,
       lead: `${ft}′${inch}″ converted to centimetres and metres.`,
       answer: `<b>${ft} ft ${inch} in = ${fmt(cm, 2)} cm</b> (${ti} inches, ${fmt(cm / 100, 2)} m).`,
-      body: `<h2>Nearby heights</h2>${table(['Feet and inches', 'Centimetres'], [-3, -2, -1, 1, 2, 3].map(d => ti + d).filter(x => x >= TI0 && x <= TI1).map(x => [`<a href="/${Math.floor(x / 12)}-feet-${x % 12}-inches-in-cm">${Math.floor(x / 12)} ft ${x % 12} in</a>`, fmt(x * 2.54, 2) + ' cm']))}
+      body: `<h2>Height chart in cm</h2>${table(['Feet and inches', 'Centimetres', 'Metres'], [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(d => ti + d).filter(x => x >= TI0 && x <= TI1).map(x => { const lbl = `${Math.floor(x / 12)} ft ${x % 12} in`; return [x === ti ? `<b>${lbl}</b>` : `<a href="/${Math.floor(x / 12)}-feet-${x % 12}-inches-in-cm">${lbl}</a>`, x === ti ? `<b>${fmt(x * 2.54, 2)} cm</b>` : fmt(x * 2.54, 2) + ' cm', (x * 0.0254).toFixed(2)]; }))}
 <p class="note">Formula: (feet × 12 + inches) × 2.54 = centimetres.</p>`,
       faq: [[`What is ${ft} feet ${inch} inches in cm?`, `${fmt(cm, 2)} cm.`], [`How do I convert feet and inches to cm?`, `Multiply the feet by 12, add the inches, then multiply by 2.54. For ${ft}′${inch}″: (${ft} × 12 + ${inch}) × 2.54 = ${fmt(cm, 2)} cm.`]],
       rel: [58, 60, 62, 64, 66, 68, 70, 72].filter(x => x !== ti).map(x => [`/${Math.floor(x / 12)}-feet-${x % 12}-inches-in-cm`, `${Math.floor(x / 12)}′${x % 12}″`]) });

@@ -212,3 +212,4 @@ details.more-chips{background:none;border:0;padding:0;margin:10px 0 0}details.mo
 .guide-list{padding-left:18px}.guide-list li{margin:8px 0}
 .guide-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:18px}
 .gcard{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;transition:border-color .15s}.gcard:hover{border-color:var(--pri)}.gcard span{color:var(--mut);font-size:14px;line-height:1.45}.gcard small{color:var(--pri);font-weight:600}
+.scroll.full{max-height:none}
