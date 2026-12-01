@@ -28,25 +28,55 @@ module.exports = function landings(EXAMS) {
   const items = EXAMS.flatMap(e => e.items.filter(i => !i.live && i.max).map(i => ({ ...i, exam: e.n, page: e.s })));
 
   // ---------- A. compress image to N KB ----------
-  const KBS = [10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 150, 200, 250, 300, 500];
+  const KBS = [5, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150, 200, 250, 300, 400, 500, 1000, 2000];
+  const KB_TOP = [10, 20, 30, 50, 100, 200, 500, 1000];
+  const kbL = kb => kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`, kbS = kb => kb >= 1000 ? `${kb / 1000}mb` : `${kb}kb`;
   for (const kb of KBS) {
-    const uses = items.filter(i => i.max === kb);
-    const s = `compress-image-to-${kb}kb`;
-    P.push({ s, fam: 'kb', tool: 'image-compressor', pre: { kb },
-      title: `Compress Image to ${kb} KB Online Free – JPG, PNG, Photo & Signature`,
-      desc: `Reduce a photo or signature to under ${kb} KB in seconds. Works for JPG, PNG and WebP, runs on your phone, no upload and no sign-up.`,
-      h1: `Compress Image to ${kb} KB`, nav: `${kb} KB`,
-      lead: `The target is already set to ${kb} KB. Choose your photo and download a JPG that is ${kb} KB or smaller – it never leaves your device.`,
-      answer: `<b>Under ${kb} KB</b> means at most ${fmt(kb * 1000)} bytes, the way most Indian application portals count it. We aim just below the limit so the portal never rejects the file.`,
-      body: (uses.length ? `<h2>Where a ${kb} KB limit is used</h2>${table(['Exam', 'Document', 'Required size'], uses.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), `${i.w && i.h ? i.w + ' × ' + i.h + ' px, ' : ''}${i.min}–${i.max} KB`]))}<p class="src">From each exam's official notification. Open the exam page for the source document.</p>` : '') +
-        `<h2>Tips for a sharp ${kb} KB photo</h2><ul>${[
-          kb <= 30 ? 'Small limits work best with small images: resize to the pixel size the form asks for first (e.g. 200 × 230 for a photo, 140 × 60 for a signature).' : 'If the photo looks soft, lower the pixel size slightly instead of lowering quality – fewer pixels at good quality look better than many pixels at low quality.',
+    const uses = items.filter(i => i.max === kb), K = kbL(kb);
+    const s = `compress-image-to-${kbS(kb)}`;
+    P.push({ s, fam: 'kb', tool: 'image-compressor', pre: { kb }, top: KB_TOP.includes(kb),
+      title: `Compress Image to ${K} Online Free – JPG, PNG, Photo${kb <= 100 ? ' & Signature' : ''}`,
+      desc: `Reduce a ${kb <= 100 ? 'photo or signature' : 'photo'} to under ${K} in seconds. Works for JPG, PNG, WebP and iPhone HEIC, runs on your phone, no upload and no sign-up.`,
+      h1: `Compress Image to ${K}`, nav: K,
+      lead: `The target is already set to ${K}. Choose your photo and download a JPG that is ${K} or smaller – it never leaves your device.`,
+      answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes, the way most Indian application portals count it. We aim just below the limit so the portal never rejects the file.`,
+      body: (uses.length ? `<h2>Where a ${K} limit is used</h2>${table(['Exam', 'Document', 'Required size'], uses.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), `${i.w && i.h ? i.w + ' × ' + i.h + ' px, ' : ''}${i.min}–${i.max} KB`]))}<p class="src">From each exam's official notification. Open the exam page for the source document.</p>` : '') +
+        `<h2>Tips for a sharp ${K} photo</h2><ul>${[
+          kb >= 1000 ? `Phone camera photos are usually several MB. At ${K} you keep the full resolution in most cases, so the photo stays print-quality.` : kb <= 30 ? 'Small limits work best with small images: resize to the pixel size the form asks for first (e.g. 200 × 230 for a photo, 140 × 60 for a signature).' : 'If the photo looks soft, lower the pixel size slightly instead of lowering quality – fewer pixels at good quality look better than many pixels at low quality.',
           'Crop away empty background before compressing – fewer pixels means more detail for your face or signature.',
           'If the form also has a minimum size, use the Exam Photo & Signature Resizer, which keeps the file between the minimum and maximum.',
           'PNG screenshots compress much better once converted to JPG, which this tool does automatically.'].map(t => `<li>${t}</li>`).join('')}</ul>`,
-      faq: [[`How do I reduce a photo to ${kb} KB on mobile?`, `Open this page, tap "Choose", pick the photo from your gallery and tap Download. The ${kb} KB target is already set and the photo is processed on your phone.`],
-        [`Is ${kb} KB the same as ${fmt(kb * 1024)} bytes?`, `Some systems use 1 KB = 1024 bytes (${fmt(kb * 1024)} bytes), most portals use 1000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`]],
-      rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${x}kb`, `${x} KB`]) });
+      faq: [[`How do I reduce a photo to ${K} on mobile?`, `Open this page, tap "Choose", pick the photo from your gallery and tap Download. The ${K} target is already set and the photo is processed on your phone.`],
+        kb >= 1000 ? [`Is ${K} the same as ${fmt(kb * 1024 * 1.024)} bytes?`, `Some systems count 1 MB as 1,048,576 bytes (${fmt(kb * 1024 * 1.024)} bytes for ${K}), most portals use 1,000,000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`] : [`Is ${kb} KB the same as ${fmt(kb * 1024)} bytes?`, `Some systems use 1 KB = 1024 bytes (${fmt(kb * 1024)} bytes), most portals use 1000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`]],
+      rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
+  }
+
+  // ---------- A2. compress PDF to N KB (the PDF engine searches for the best quality under the limit) ----------
+  const PKBS = [50, 100, 150, 200, 300, 500, 1000, 2000], PKB_TOP = [100, 200, 500, 1000];
+  for (const kb of PKBS) {
+    const K = kbL(kb), s = `compress-pdf-to-${kbS(kb)}`;
+    const tips = kb <= 100 ? [
+      `${K} is tight for a scanned document. Tick “Black &amp; white” – removing colour usually halves the size of scanned text.`,
+      'Upload only the pages the form needs. Use <a href="/split-pdf">Split PDF</a> to keep, say, just the first page of a certificate.',
+      'If the result still looks blurry, scan again at a lower resolution (150–200 DPI) rather than compressing a 600 DPI scan.'
+    ] : kb <= 500 ? [
+      `A ${K} limit usually fits a few scanned pages at good clarity. Try colour first; switch to black &amp; white only if the result is too large.`,
+      'Combine several certificates into one file with <a href="/merge-pdf">Merge PDF</a> first, then compress the merged file once.',
+      'PDFs made from Word or other apps often shrink losslessly, so the text stays selectable.'
+    ] : [
+      `At ${K} most documents keep sharp text and selectable pages – often only a lossless clean-up is needed.`,
+      'Photos inside the PDF take most of the space. If it is still too big, the tool re-saves pages as images at the best quality that fits.',
+      'For email attachments, a smaller file opens faster on phones – try 500 KB if the recipient only needs to read it.'];
+    P.push({ s, fam: 'pdfkb', tool: 'compress-pdf', pre: { kb }, top: PKB_TOP.includes(kb),
+      title: `Compress PDF to ${K} Online Free – No Upload, No Watermark`,
+      desc: `Reduce a PDF to under ${K} for exam, job and government forms. Free, private and works on your phone – the file never leaves your device.`,
+      h1: `Compress PDF to ${K}`, nav: K,
+      lead: `The target is already set to ${K}. Choose your PDF and download a file that is ${K} or smaller.`,
+      answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes. The tool first tries a lossless clean-up and only re-saves pages as images if that is not enough, choosing the highest quality that still fits.`,
+      body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>`,
+      faq: [[`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
+        [`Will the text stay readable at ${K}?`, kb <= 100 ? `For one or two scanned pages, yes – especially with black & white. Long documents may not fit in ${K}; upload only the pages you need.` : `Usually yes. If the lossless clean-up is enough, the text even stays selectable.`]],
+      rel: PKBS.filter(x => x !== kb).map(x => [`/compress-pdf-to-${kbS(x)}`, kbL(x)]) });
   }
 
   // ---------- B. resize image to W × H ----------
@@ -57,7 +87,7 @@ module.exports = function landings(EXAMS) {
     const key = w + 'x' + h, s = `resize-image-to-${key}`;
     const uses = items.filter(i => i.w === w && i.h === h);
     const mm = v => fmt(v / 300 * 25.4, 1);
-    P.push({ s, fam: 'px', tool: 'image-resizer', pre: { w, h, lock: false, mode: 'px' },
+    P.push({ s, fam: 'px', tool: 'image-resizer', pre: { w, h, lock: false, mode: 'px' }, top: ['200x230', '140x60', '630x810', '600x600', '1080x1080', '1080x1920', '1920x1080', '1200x630'].includes(key),
       title: `Resize Image to ${w}×${h} Pixels Online – Free | ConvertWiz`,
       desc: `Resize any photo to exactly ${w} × ${h} px${uses.length ? ' for ' + [...new Set(uses.map(u => u.exam))].join(', ') : KNOWN[key] ? ' – ' + KNOWN[key].toLowerCase() : ''}. Free, private and instant on your phone.`,
       h1: `Resize Image to ${w} × ${h} Pixels`, nav: `${w}×${h}`,
@@ -71,24 +101,31 @@ module.exports = function landings(EXAMS) {
   }
 
   // ---------- C. CTC → in-hand salary ----------
-  const CTCS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 35, 36, 38, 40, 42, 44, 45, 48, 50];
+  // whole lakhs 3–50, common fresher offers in half lakhs, and senior packages up to ₹1 crore
+  // (none sits close enough to the ₹50 L / ₹1 Cr surcharge thresholds to need marginal relief)
+  const CTCS = [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
+  for (let x = 10; x <= 50; x++) CTCS.push(x);
+  CTCS.push(55, 60, 65, 70, 75, 80, 90, 100);
+  const CTC_TOP = [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 50];
+  const ctcSlug = L => L >= 100 ? `${L / 100}-crore` : `${String(L).replace('.', '-')}-lakh`;
+  const ctcName = L => L >= 100 ? `${L / 100} Crore` : `${L} Lakh`, ctcShort = L => L >= 100 ? `${L / 100} Cr` : `${L} L`;
   const sd = defs('salary-calculator');
   for (const L of CTCS) {
-    const ctc = L * 1e5, s = `${L}-lakh-ctc-in-hand-salary`;
+    const ctc = L * 1e5, s = `${ctcSlug(L)}-ctc-in-hand-salary`;
     const n = C['salary-calculator'].c({ ...sd, ctc, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc, reg: 'old' });
     const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
-    P.push({ s, fam: 'ctc', tool: 'salary-calculator', pre: { ctc },
-      title: `${L} Lakh CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)`,
-      desc: `${L} LPA in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
-      h1: `₹${L} Lakh CTC – In-Hand Salary per Month`, nav: `${L} L`,
-      lead: `Estimated take-home pay for a ₹${L},00,000 CTC in FY 2026-27. Change any setting below to match your offer letter.`,
+    P.push({ s, fam: 'ctc', tool: 'salary-calculator', pre: { ctc }, top: CTC_TOP.includes(L),
+      title: `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)`,
+      desc: `${L >= 100 ? '1 crore CTC' : L + ' LPA'} in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
+      h1: `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
+      lead: `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
       answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).`,
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}
 <p class="note">Assumptions: basic = 50% of CTC (labour code minimum for basic + DA), HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month, FY 2026-27 slabs with standard deduction (₹75,000 new, ₹50,000 old). Your payslip may differ.</p>`,
       faq: [[`What is the in-hand salary for ${L} LPA?`, `About ${n.main[1]} a month under the new regime with the assumptions above. Variable pay, a different basic percentage or full-basic PF will change it.`],
         [`How much tax is paid on ${L} lakh CTC?`, `About ${row(n, 'Yearly income tax')} a year in the new regime and ${row(o, 'Yearly income tax')} in the old regime with ₹1.5 lakh of deductions.`]],
-      rel: CTCS.filter(x => x !== L).map(x => [`/${x}-lakh-ctc-in-hand-salary`, `₹${x} L`]) });
+      rel: CTCS.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
   }
 
   // ---------- D. EMI for common loan amounts ----------
@@ -122,7 +159,7 @@ module.exports = function landings(EXAMS) {
   const cgS = x => `${String(x.toFixed(1)).replace('.', '-')}-cgpa-to-percentage`;
   for (const g of cgs) {
     const near = cgs.filter(x => Math.abs(x - g) <= 0.55 && x !== g);
-    P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g },
+    P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g }, top: Math.round(g * 10) % 5 === 0,
       title: `${g.toFixed(1)} CGPA to Percentage = ${fmt(9.5 * g, 2)}% (CBSE), VTU & Anna Univ`,
       desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE, ${fmt(10 * g - 7.5, 2)}% under VTU's older schemes and ${fmt(10 * g, 2)}% for VTU 2022 and Anna University. Official formulas.`,
       h1: `${g.toFixed(1)} CGPA to Percentage`, nav: g.toFixed(1),
@@ -142,7 +179,7 @@ module.exports = function landings(EXAMS) {
   for (let cm = CM0; cm <= CM1; cm++) {
     const [ft, inch] = ftin(cm), s = `${cm}-cm-in-feet`;
     const near = []; for (let x = cm - 5; x <= cm + 5; x++) if (x !== cm) near.push(x);
-    P.push({ s, fam: 'cm', tool: 'height-converter', pre: { val: cm, def: ['cm', 'ft'], ft, inch: Math.round(inch) },
+    P.push({ s, fam: 'cm', tool: 'height-converter', pre: { val: cm, def: ['cm', 'ft'], ft, inch: Math.round(inch) }, top: cm >= 150 && cm <= 190 && cm % 5 === 0,
       title: `${cm} cm in Feet = ${ft} ft ${fmt(inch, 1)} in (${fmt(cm / 30.48, 2)} ft) – Height`,
       desc: `${cm} cm height is ${ft} feet ${fmt(inch, 1)} inches, or ${fmt(cm / 30.48, 2)} feet (${fmt(cm / 2.54, 1)} inches). Table of nearby heights and an instant cm ↔ feet converter.`,
       h1: `${cm} cm in Feet and Inches`, nav: `${cm} cm`,
@@ -155,7 +192,7 @@ module.exports = function landings(EXAMS) {
   }
   for (let ti = TI0; ti <= TI1; ti++) {
     const ft = Math.floor(ti / 12), inch = ti % 12, cm = ti * 2.54, s = `${ft}-feet-${inch}-inches-in-cm`;
-    P.push({ s, fam: 'ftin', tool: 'height-converter', pre: { ft, inch, val: Math.round(cm * 10) / 10 },
+    P.push({ s, fam: 'ftin', tool: 'height-converter', pre: { ft, inch, val: Math.round(cm * 10) / 10 }, top: ti >= 58 && ti <= 72 && ti % 2 === 0,
       title: `${ft} Feet ${inch} Inches in cm = ${fmt(cm, 2)} cm (${fmt(cm / 100, 2)} m)`,
       desc: `${ft} ft ${inch} in (${ft}′${inch}″) height is ${fmt(cm, 2)} cm, or ${fmt(cm / 100, 2)} metres. Table of nearby heights and an instant feet ↔ cm converter.`,
       h1: `${ft} Feet ${inch} Inches in cm`, nav: `${ft}′${inch}″`,

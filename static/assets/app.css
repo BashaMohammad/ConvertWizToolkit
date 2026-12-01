@@ -204,3 +204,6 @@ main{overflow-x:clip}
 .answer{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 25%,transparent);font-size:16px;line-height:1.55}
 .answer b{color:var(--ink);font-weight:750}
 .quick{margin-top:28px}.quick h3{font-size:15px;margin:16px 0 0}.quick .chips{margin-top:8px}
+
+/* "Show all" chip expander: a quiet text link, not a card */
+details.more-chips{background:none;border:0;padding:0;margin:10px 0 0}details.more-chips>summary{display:inline-flex;gap:6px;font-size:14px;font-weight:600;color:var(--pri);justify-content:flex-start}details.more-chips>summary:after{content:"▾";font-size:12px;color:var(--pri)}details.more-chips[open]>summary:after{content:"▴"}details.more-chips[open]>summary{margin-bottom:2px}

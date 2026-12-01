@@ -58,8 +58,16 @@ const card = t => `<a class="tc" data-c="${t.c}" href="/${t.s}" data-k="${esc((t
 const crumb = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const faqLd = f => ({ '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
-const FAM = { kb: 'Compress to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches' };
-const popular = slug => { const byF = {}; LANDINGS.filter(l => l.tool === slug).forEach(l => (byF[l.fam] = byF[l.fam] || []).push(l)); const fams = Object.entries(byF); return fams.length ? fams.map(([f, ls]) => `<h2>${FAM[f]}</h2><div class="chips" style="justify-content:flex-start">${ls.map(l => `<a class="chip" href="/${l.s}">${esc(l.nav)}</a>`).join('')}</div>`).join('') : ''; };
+const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches' };
+// Chip lists stay short: a few useful values in view, the rest behind one "Show all" link (still crawlable HTML).
+const chipRow = ls => `<div class="chips" style="justify-content:flex-start">${ls.map(([h, n]) => `<a class="chip" href="${h}">${esc(n)}</a>`).join('')}</div>`;
+const chipSet = (show, all) => show.length >= all.length ? chipRow(all) : chipRow(show) + (rest => `<details class="more-chips"><summary>${rest.length} more</summary>${chipRow(rest)}</details>`)(all.filter(x => !show.includes(x)));
+const FAMLIST = {}; LANDINGS.forEach(l => (FAMLIST[l.fam] = FAMLIST[l.fam] || []).push('/' + l.s));
+const popular = slug => { const byF = {}; LANDINGS.filter(l => l.tool === slug).forEach(l => (byF[l.fam] = byF[l.fam] || []).push(l)); return Object.entries(byF).map(([f, ls]) => { const all = ls.map(l => ['/' + l.s, l.nav]), top = ls.length > 12 ? ls.filter(l => l.top) : ls; return `<h2>${FAM[f]}</h2>` + chipSet(all.filter((x, i) => top.includes(ls[i])), all); }).join(''); };
+const nearChips = l => { const F = FAMLIST[l.fam], me = F.indexOf('/' + l.s), pos = h => { const i = F.indexOf(h); return i < 0 ? 1e9 : i; };
+  if (l.rel.length <= 10) return chipRow(l.rel);
+  const show = [...l.rel].sort((a, b) => Math.abs(pos(a[0]) - me) - Math.abs(pos(b[0]) - me)).slice(0, 8).sort((a, b) => pos(a[0]) - pos(b[0]));
+  return chipSet(show, l.rel); };
 // ---------- tool pages ----------
 for (const t of TOOLS) {
   const cat = CATS[t.c], url = '/' + t.s;
@@ -86,7 +94,7 @@ for (const l of LANDINGS) {
 <section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
 ${l.body}
 <h2>Frequently asked questions</h2>${l.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
-<h2>More ${esc(FAM[l.fam].toLowerCase())}</h2><div class="chips" style="justify-content:flex-start">${l.rel.map(([h, n]) => `<a class="chip" href="${h}">${esc(n)}</a>`).join('')}</div>
+<h2>${esc(FAM[l.fam])}</h2>${nearChips(l)}
 <p style="margin-top:22px"><a class="btn sec" href="/${t.s}">Open the full ${esc(t.n)} →</a></p>`;
   write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
 }

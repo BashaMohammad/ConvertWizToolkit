@@ -72,7 +72,7 @@
   };
   // ---- Compress PDF to a target size ----
   T['compress-pdf'] = function (box) {
-    let file; const st = { kb: 200, gray: false };
+    let file; const st = { kb: (window.CW_PRE || {}).kb || 200, gray: false };
     const kbIn = el('input', { type: 'number', min: 20, value: st.kb, inputmode: 'numeric' });
     const chips = el('div', { class: 'chips', style: 'justify-content:flex-start;margin:6px 0 0' }, [100, 200, 300, 500, 1000, 2000].map(k => el('button', { type: 'button', class: 'chip', onclick: () => { kbIn.value = k; } }, k >= 1000 ? k / 1000 + ' MB' : k + ' KB')));
     const gray = el('input', { type: 'checkbox' });
