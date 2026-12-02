@@ -1,20 +1,34 @@
 # Notify IndexNow search engines (Bing, Yandex, Seznam, Naver) once a production deployment is live.
-# build.js writes /indexnow.json with only the pages that are new or changed in that deployment.
+# build.js writes /indexnow.json with only the pages that are new or changed in that deployment,
+# plus the commit it was built from ("build"). This works with any host (Vercel or Cloudflare Pages):
+# after a push to main it waits until the live site serves that commit, then submits.
 # Retries while IndexNow is still verifying the site key (403 SiteVerificationNotCompleted).
 name: IndexNow ping
 on:
-  deployment_status:
+  push:
+    branches: [main]
   workflow_dispatch:
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
 jobs:
   ping:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
+      - name: Wait for the deployment to go live
+        if: github.event_name == 'push'
+        run: |
+          for i in $(seq 1 40); do
+            live=$(curl -fsS "https://www.convertwiz.in/indexnow.json?cb=${GITHUB_RUN_ID}-$i" | jq -r '.build // empty' || true)
+            if [ "$live" = "${GITHUB_SHA}" ]; then echo "Live site is on ${GITHUB_SHA}"; exit 0; fi
+            echo "Live build: ${live:-unknown}; waiting for ${GITHUB_SHA}"
+            sleep 30
+          done
+          echo "Deployment did not go live within 20 minutes"; exit 1
       - name: Submit changed URLs
         run: |
-          sleep 20
-          curl -fsS "https://www.convertwiz.in/indexnow.json?cb=${GITHUB_RUN_ID}" -o payload.json
+          curl -fsS "https://www.convertwiz.in/indexnow.json?cb=${GITHUB_RUN_ID}" | jq 'del(.build)' > payload.json
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Manual run: submit every URL in the live sitemap
             curl -fsS https://www.convertwiz.in/sitemap.xml | grep -o '<loc>[^<]*' | sed 's/<loc>//' | jq -R . | jq -s . > urls.json

@@ -9,7 +9,10 @@ const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@Convertwiz'], ['X (Twitter)', 'https://x.com/ConvertwizApp']];
 const SAME_AS = [...SOCIAL.map(x => x[1]), 'https://www.youtube.com/channel/UCIafUVZJxpRnLB7EGJeXl7w'];
 const SITE = 'https://www.convertwiz.in', OUT = path.join(__dirname, 'dist');
-const PROD = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'production' : false;
+// Production = Vercel's production environment, or Cloudflare Pages building the main branch.
+const ENV = process.env;
+const PROD = ENV.VERCEL_ENV ? ENV.VERCEL_ENV === 'production' : !!ENV.CF_PAGES && ENV.CF_PAGES_BRANCH === 'main';
+const ON_VERCEL = !!ENV.VERCEL, COMMIT = ENV.VERCEL_GIT_COMMIT_SHA || ENV.CF_PAGES_COMMIT_SHA || '';
 const YEAR = new Date().getFullYear(), TODAY = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -37,7 +40,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o })}</script>`).join('')}
 ${PROD ? `<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4L9FZPVPZ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Q4L9FZPVPZ');</script>
 ${embed ? '' : `<script>(function(){var d=0;function L(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2287734666559045';document.head.appendChild(s)}['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,L,{once:true,passive:true})});addEventListener('load',function(){setTimeout(L,2500)})})();</script>`}` : ''}
-<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>
+${ON_VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : ''}
 </head>`;
 }
 const SHORT = { image: 'Image', pdf: 'PDF', finance: 'Finance', calc: 'Calculators', units: 'Converters', text: 'Text', dev: 'Dev tools' };
@@ -241,6 +244,15 @@ write('404.html', head({ title: 'Page not found | ConvertWiz', desc: 'Page not f
 // ---------- machine files ----------
 const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/pro', '0.4'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
 write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` : `User-agent: *\nDisallow: /\n`);
+// Cloudflare Pages reads _redirects and _headers; generate them from vercel.json so both hosts behave the same.
+{
+  const vc = require('./vercel.json');
+  // Search Console verification files must answer at their exact .html URL (no clean-URL redirect).
+  const gsc = fs.readdirSync(OUT).filter(f => /^google[0-9a-f]+\.html$/.test(f)).map(f => `/${f} /${f.slice(0, -5)} 200`);
+  write('_redirects', [...gsc, ...vc.redirects.map(r => `${r.source} ${r.destination} ${r.permanent ? 301 : 302}`)].join('\n') + '\n');
+  const pat = s => s.replace('(.*)\\.mjs', '*.mjs').replace('(.*)', '*');
+  write('_headers', vc.headers.map(h => pat(h.source) + '\n' + h.headers.map(x => `  ${x.key}: ${x.value}`).join('\n')).join('\n') + '\n');
+}
 write('ads.txt', 'google.com, pub-2287734666559045, DIRECT, f08c47fec0942fa0\n');
 write('search-index.json', JSON.stringify([...TOOLS.map(t => ({ s: t.s, n: t.n, e: t.e, c: CATS[t.c].name, k: t.t + ' ' + t.d, p: t.pop ? 1 : 0 })), ...EXAMS.map(e => ({ s: e.s, n: e.n + ' photo & signature size', e: '🎓', c: 'Exam photo sizes', k: e.full + ' ' + e.n + ' photo signature size exam form', p: 0 }))]));
 write('manifest.webmanifest', JSON.stringify({ name: 'ConvertWiz – Free Online Tools', short_name: 'ConvertWiz', start_url: '/?source=pwa', display: 'standalone', background_color: '#f7f8fb', theme_color: '#4f46e5', description: 'Free image, PDF, finance and unit tools that work on your device.', share_target: { action: '/share-target', method: 'POST', enctype: 'multipart/form-data', params: { title: 'title', text: 'text', files: [{ name: 'file', accept: ['image/*', 'application/pdf'] }] } }, icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' }, ...(fs.existsSync(path.join(OUT, 'icon-512.png')) ? [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] : [])],
@@ -283,7 +295,7 @@ const INDEXNOW_KEY = 'da08b51e196569c1c4a5117adcade186';
   // The ping itself runs after the deployment is live (.github/workflows/indexnow.yml reads this file),
   // so search engines always find the key file and the new content.
   const sub = all ? urls.map(([u]) => SITE + u) : changed;
-  write('indexnow.json', JSON.stringify({ host: 'www.convertwiz.in', key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: PROD && reachable ? sub.slice(0, 10000) : [] }));
+  write('indexnow.json', JSON.stringify({ host: 'www.convertwiz.in', key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: PROD && reachable ? sub.slice(0, 10000) : [], build: COMMIT }));
   console.log(`IndexNow queued: ${PROD && reachable ? sub.length : 0} URLs${all ? ' (full resubmit: new key)' : ''} (sent after deploy by GitHub Actions)`);
 })();
 console.log(`Built ${TOOLS.length} tools, ${Object.keys(CATS).length} categories, ${urls.length} URLs in sitemap (production=${PROD})`);
