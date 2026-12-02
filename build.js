@@ -9,10 +9,10 @@ const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@Convertwiz'], ['X (Twitter)', 'https://x.com/ConvertwizApp']];
 const SAME_AS = [...SOCIAL.map(x => x[1]), 'https://www.youtube.com/channel/UCIafUVZJxpRnLB7EGJeXl7w'];
 const SITE = 'https://www.convertwiz.in', OUT = path.join(__dirname, 'dist');
-// Production = Vercel's production environment, or Cloudflare Pages building the main branch.
+// Production = Vercel's production environment, or a Cloudflare build (Pages or Workers) of the main branch.
 const ENV = process.env;
-const PROD = ENV.VERCEL_ENV ? ENV.VERCEL_ENV === 'production' : !!ENV.CF_PAGES && ENV.CF_PAGES_BRANCH === 'main';
-const ON_VERCEL = !!ENV.VERCEL, COMMIT = ENV.VERCEL_GIT_COMMIT_SHA || ENV.CF_PAGES_COMMIT_SHA || '';
+const PROD = ENV.VERCEL_ENV ? ENV.VERCEL_ENV === 'production' : (ENV.CF_PAGES_BRANCH || ENV.WORKERS_CI_BRANCH) === 'main';
+const ON_VERCEL = !!ENV.VERCEL, COMMIT = ENV.VERCEL_GIT_COMMIT_SHA || ENV.CF_PAGES_COMMIT_SHA || ENV.WORKERS_CI_COMMIT_SHA || '';
 const YEAR = new Date().getFullYear(), TODAY = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

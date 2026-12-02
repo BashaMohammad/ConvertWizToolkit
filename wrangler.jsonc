@@ -1,0 +1,11 @@
+// Cloudflare Workers (static assets only). Build: `node build.js` -> ./dist, deploy: `npx wrangler deploy`.
+// Redirects and headers come from dist/_redirects and dist/_headers, which build.js generates from vercel.json.
+{
+  "name": "convertwiztoolkit",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
