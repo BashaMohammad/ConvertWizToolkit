@@ -17,6 +17,39 @@
     else x.drawImage(img, 0, 0, cv.width, cv.height);
     return cv;
   }
+  // canvas → image-like source for draw()/fit()
+  const asImg = cv => { cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; return cv; };
+  // Signature clean-up, like a document scanner: estimate the paper's brightness everywhere (shadows included) from a
+  // heavily blurred copy, divide it out so the paper becomes even, then paper → pure white and ink → darker.
+  function cleanSig(img, thr) {
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), W = Math.round(img.naturalWidth * s), H = Math.round(img.naturalHeight * s);
+    const cv = el('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
+    // background: shrink in steps (thin ink strokes average away), then stretch back to full size
+    let bg = cv; for (let k = 0; k < 5; k++) { const n = el('canvas'); n.width = Math.max(2, Math.round(bg.width / 2)); n.height = Math.max(2, Math.round(bg.height / 2)); n.getContext('2d').drawImage(bg, 0, 0, n.width, n.height); bg = n; }
+    const full = el('canvas'); full.width = W; full.height = H; const fx = full.getContext('2d'); fx.imageSmoothingQuality = 'high'; fx.drawImage(bg, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H), p = d.data, b = fx.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < p.length; i += 4) {
+      const lb = Math.max(40, .299 * b[i] + .587 * b[i + 1] + .114 * b[i + 2]);
+      const l = Math.min(255, (.299 * p[i] + .587 * p[i + 1] + .114 * p[i + 2]) * 255 / lb); // brightness relative to local paper
+      if (l >= thr) { p[i] = p[i + 1] = p[i + 2] = 255; }
+      else { const k = 255 / lb * Math.pow(l / thr, 1.6) * .8; p[i] = Math.min(255, p[i] * k); p[i + 1] = Math.min(255, p[i + 1] * k); p[i + 2] = Math.min(255, p[i + 2] * k); } // keep ink colour, make it bolder
+    }
+    x.putImageData(d, 0, 0); return asImg(cv);
+  }
+  // Name and date on a white strip at the bottom; the photo is cropped to fill the space above it. Output keeps W×H.
+  function nameDate(img, W, H, name, date) {
+    const k = Math.max(1, Math.min(4, 1200 / W)), cw = Math.round(W * k), ch = Math.round(H * k), sh = Math.round(ch * .2), ph = ch - sh;
+    const cv = el('canvas'); cv.width = cw; cv.height = ch; const x = cv.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch);
+    const sc = Math.max(cw / img.naturalWidth, ph / img.naturalHeight), sw = cw / sc, shh = ph / sc;
+    x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - shh) / 2, sw, shh, 0, 0, cw, ph);
+    x.fillStyle = '#000'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const lines = [name, date].filter(Boolean);
+    lines.forEach((t, i) => { let fs = Math.round(sh / (lines.length > 1 ? 2.5 : 1.8)); do { x.font = `bold ${fs}px Arial, sans-serif`; } while (x.measureText(t).width > cw * .94 && --fs > 6);
+      x.fillText(t, cw / 2, ph + sh * (lines.length > 1 ? (i ? .72 : .3) : .5)); });
+    return asImg(cv);
+  }
   // smallest blob that fits under maxBytes (quality search, then downscale)
   async function fit(img, w, h, type, maxB, bg, crop) {
     let scale = 1, best = null;
@@ -78,6 +111,18 @@
       [w, h, mn, mx].forEach((i, k) => { let t; i.onchange = () => { clearTimeout(t); if (o.ex[2 + k] === +i.value) return; o.ex[2 + k] = +i.value; ps.value = 'custom'; go(); }; i.oninput = () => { clearTimeout(t); t = setTimeout(i.onchange, 700); }; });
       setP(PRESETS[0]);
       opts.append(el('div', { style: 'grid-column:1/-1' }, fld(EXAM ? 'Document' : 'Preset', ps, EXAM ? 'Values from the official notification shown below. Choose the document you are uploading.' : 'Presets are common requirements. Always match the exact values in your exam notification.')), fld('Width (px)', w), fld('Height (px)', h), fld('Min size (KB)', mn), fld('Max size (KB)', mx));
+      // optional extras: signature clean-up, name & date strip
+      o.clean = false; o.thr = 215; o.nd = false; o.name = ''; o.date = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+      const cb = (label, key, extra) => { const c = el('input', { type: 'checkbox' }); c.onchange = () => { o[key] = c.checked; if (extra) extra.hidden = !c.checked; go(); }; return el('label', { class: 'chk' }, c, ' ' + label); };
+      const thr = el('input', { type: 'range', min: 180, max: 245, value: o.thr }), thrL = el('b', {}, 'Medium');
+      thr.oninput = () => { o.thr = +thr.value; thrL.textContent = o.thr < 205 ? 'Light' : o.thr < 228 ? 'Medium' : 'Strong'; clearTimeout(thr.t); thr.t = setTimeout(go, 300); };
+      const cleanBox = el('div', { hidden: true }, fld('Clean-up strength', el('div', { class: 'xrow' }, thr, thrL), 'Increase if grey paper or shadows remain; decrease if thin strokes start to disappear.'));
+      const nm = el('input', { type: 'text', placeholder: 'e.g. RAHUL KUMAR', maxlength: 40 }), dt = el('input', { type: 'text', value: o.date, maxlength: 20 });
+      [[nm, 'name'], [dt, 'date']].forEach(([i, kk]) => { i.oninput = () => { o[kk] = i.value.trim(); clearTimeout(i.t); i.t = setTimeout(go, 600); }; });
+      const ndBox = el('div', { hidden: true, class: 'grid2' }, fld('Name', nm), fld('Date', dt, 'Use the date the photo was taken, in the format your notice asks for.'));
+      opts.append(el('div', { style: 'grid-column:1/-1' },
+        fld('Extras (optional)', el('div', {}, cb('Clean up signature – whiten grey paper and shadows', 'clean', cleanBox), cleanBox, cb('Add name & date below the photo', 'nd', ndBox), ndBox),
+          'Add name & date only if your notification asks for it – many exams reject photos with text on them.')));
     }
     const list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
     let files = [], outs = [], seq = 0, lastKey = '';
@@ -92,8 +137,10 @@
         try {
           const img = await load(f); let W = img.naturalWidth, H = img.naturalHeight, type = o.type === 'same' ? (EXT[f.type] ? f.type : 'image/png') : o.type, r, crop = false, bg = type === 'image/jpeg' ? '#fff' : null;
           if (slug === 'image-resizer') { if (o.mode === 'pct') { W *= o.pct / 100; H *= o.pct / 100; } else if (o.w && o.h && !o.lock) { W = o.w; H = o.h; } else if (o.w) { H = H * o.w / W; W = o.w; } else if (o.h) { W = W * o.h / H; H = o.h; } }
-          if (slug === 'exam-photo-resizer') { W = o.ex[2]; H = o.ex[3]; crop = !o.ex[6]; if (o.ex[6]) { const s = Math.min(1, W / img.naturalWidth, H / img.naturalHeight); W = img.naturalWidth * s; H = img.naturalHeight * s; } r = await fit(img, W, H, type, KBMAX(o.ex[5]), bg, crop);
-            if (r.blob.size < KBMIN(o.ex[4])) { const cv = draw(img, W, H, bg, crop), hq = await enc(cv, type, 1); if (hq.size <= KBMAX(o.ex[5])) r = { blob: hq, q: 1, w: cv.width, h: cv.height }; }
+          if (slug === 'exam-photo-resizer') { let src = o.clean ? cleanSig(img, o.thr) : img; W = o.ex[2]; H = o.ex[3]; crop = !o.ex[6]; if (o.ex[6]) { const s = Math.min(1, W / src.naturalWidth, H / src.naturalHeight); W = src.naturalWidth * s; H = src.naturalHeight * s; }
+            if (o.nd && (o.name || o.date)) { src = nameDate(src, W, H, o.name, o.date); crop = false; }
+            r = await fit(src, W, H, type, KBMAX(o.ex[5]), bg, crop);
+            if (r.blob.size < KBMIN(o.ex[4])) { const cv = draw(src, W, H, bg, crop), hq = await enc(cv, type, 1); if (hq.size <= KBMAX(o.ex[5])) r = { blob: hq, q: 1, w: cv.width, h: cv.height }; }
             if (o.ex[7]) r.blob = setDPI(await r.blob.arrayBuffer(), o.ex[7]);
             if (r.blob.size < KBMIN(o.ex[4]) && KBMIN(o.ex[4]) <= KBMAX(o.ex[5])) { r.blob = await padJpeg(r.blob, KBMIN(o.ex[4]) + 512); r.padded = true; } }
           else if (slug === 'image-compressor' && o.kb) r = await fit(img, W, H, type, KBMAX(o.kb), bg);

@@ -66,7 +66,7 @@ table.sched{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}ta
 .scroll{overflow:auto;max-height:360px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:30px 16px;text-align:center;cursor:pointer;background:var(--bg);transition:.15s}
 .drop.on,.drop:hover{border-color:var(--pri);background:var(--soft)}.drop b{display:block;font-size:17px;margin:6px 0 2px}.drop small{color:var(--mut)}
-.files{display:grid;gap:10px;margin-top:14px}
+.files{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
 .fi{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
 .fi img,.fi canvas{width:64px;height:64px;object-fit:cover;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/12px 12px;flex:none}
 .fi .nm{flex:1;min-width:0}.fi .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fi .nm small{color:var(--mut)}
@@ -213,3 +213,9 @@ details.more-chips{background:none;border:0;padding:0;margin:10px 0 0}details.mo
 .guide-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:18px}
 .gcard{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;transition:border-color .15s}.gcard:hover{border-color:var(--pri)}.gcard span{color:var(--mut);font-size:14px;line-height:1.45}.gcard small{color:var(--pri);font-weight:600}
 .scroll.full{max-height:none}
+/* exam resizer extras */
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:500;cursor:pointer;line-height:1.35}.chk input{width:18px;height:18px;flex:none;accent-color:var(--pri)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.xrow{display:flex;gap:10px;align-items:center}.xrow input[type=range]{flex:1}
+.fi .btn{flex:none}
+@media(max-width:480px){.fi{flex-wrap:wrap}.fi .nm{flex:1 1 calc(100% - 80px)}.fi .btn{margin-left:76px}}
