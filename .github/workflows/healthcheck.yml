@@ -1,0 +1,30 @@
+# Daily site health check (free, host-independent).
+# Fetches every URL in the live sitemap plus the key machine files and fails if anything is not HTTP 200,
+# or if ads.txt / the AdSense loader / the IndexNow key go missing. The weekly report reads these runs.
+name: Site health
+on:
+  schedule:
+    - cron: '17 1 * * *'   # 06:47 IST daily
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check all pages and key files
+        run: |
+          S=https://www.convertwiz.in
+          curl -fsS "$S/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
+          for f in /ads.txt /robots.txt /indexnow.json /search-index.json /manifest.webmanifest /google20154f508dfe2351.html; do echo "$S$f" >> urls.txt; done
+          total=$(wc -l < urls.txt); echo "Checking $total URLs"
+          xargs -P 8 -I{} sh -c 'c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "{}"); [ "$c" = 200 ] || echo "$c {}"' < urls.txt > bad.txt || true
+          problems=0
+          if [ -s bad.txt ]; then echo "::error::Non-200 URLs:"; cat bad.txt; problems=1; fi
+          curl -fsS "$S/ads.txt" | grep -q 'pub-2287734666559045' || { echo "::error::ads.txt missing publisher ID"; problems=1; }
+          curl -fsS "$S/" | grep -q 'ca-pub-2287734666559045' || { echo "::error::AdSense loader missing on homepage"; problems=1; }
+          curl -fsS "$S/robots.txt" | grep -q '^Allow: /' || { echo "::error::robots.txt does not allow crawling"; problems=1; }
+          key=$(curl -fsS "$S/indexnow.json" | jq -r .key)
+          curl -fsS "$S/$key.txt" | grep -qx "$key" || { echo "::error::IndexNow key file missing"; problems=1; }
+          server=$(curl -sI "$S/" | grep -i '^server:' | tr -d '\r')
+          echo "Checked $total URLs, $(wc -l < bad.txt) bad. $server"
+          exit $problems
