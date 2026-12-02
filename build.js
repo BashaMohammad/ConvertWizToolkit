@@ -269,7 +269,8 @@ if(u.origin===location.origin){e.respondWith(caches.match(r).then(m=>{const f=fe
 // ---------- sitemap with real lastmod + IndexNow (Bing, Yandex, Seznam, Naver) ----------
 const INDEXNOW_KEY = 'da08b51e196569c1c4a5117adcade186';
 (async () => {
-  const norm = h => h.replace(/\?v=[0-9a-f]{8}/g, '').split(TODAY).join('');
+  // Ignore fingerprints, today's date and host-only scripts, so Vercel and Cloudflare builds hash the same.
+  const norm = h => h.replace(/\?v=[0-9a-f]{8}/g, '').replace(/<script defer src="\/_vercel\/[^"]*"><\/script>/g, '').split(TODAY).join('');
   const fileOf = u => path.join(OUT, u === '/' ? 'index.html' : u.slice(1) + '.html');
   const now = {};
   for (const [u] of urls) now[u] = crypto.createHash('md5').update(norm(fs.readFileSync(fileOf(u), 'utf8'))).digest('hex').slice(0, 12);

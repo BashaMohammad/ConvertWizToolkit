@@ -3,6 +3,7 @@
 {
   "name": "convertwiztoolkit",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "drop-trailing-slash",
