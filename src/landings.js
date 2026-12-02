@@ -35,7 +35,7 @@ module.exports = function landings(EXAMS) {
     const uses = items.filter(i => i.max === kb), K = kbL(kb);
     const s = `compress-image-to-${kbS(kb)}`;
     P.push({ s, fam: 'kb', tool: 'image-compressor', pre: { kb }, top: KB_TOP.includes(kb),
-      title: `Compress Image to ${K} Online Free – JPG, PNG, Photo${kb <= 100 ? ' & Signature' : ''}`,
+      title: `Compress Image to ${K} Online – JPG, Photo${kb <= 100 ? ' & Signature' : ' & PNG'}`,
       desc: `Reduce a ${kb <= 100 ? 'photo or signature' : 'photo'} to under ${K} in seconds. Works for JPG, PNG, WebP and iPhone HEIC, runs on your phone, no upload and no sign-up.`,
       h1: `Compress Image to ${K}`, nav: K,
       lead: `The target is already set to ${K}. Choose your photo and download a JPG that is ${K} or smaller – it never leaves your device.`,
@@ -161,8 +161,8 @@ module.exports = function landings(EXAMS) {
   for (const g of cgs) {
     const near = cgs.filter(x => Math.abs(x - g) <= 0.55 && x !== g);
     P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g }, top: Math.round(g * 10) % 5 === 0,
-      title: `${g.toFixed(1)} CGPA in Percentage (CBSE ${fmt(9.5 * g, 2)}%) – VTU, Anna Univ & Other Formulas`,
-      desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE, but universities use different formulas – see the value for VTU, Anna University and others, a nearby-CGPA table and a converter for any formula.`,
+      title: `${g.toFixed(1)} CGPA in Percentage: CBSE ${fmt(9.5 * g, 2)}%, VTU & Anna Univ`,
+      desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE. VTU and Anna University use other formulas – see each value, a nearby-CGPA table and a converter.`,
       h1: `${g.toFixed(1)} CGPA to Percentage`, nav: g.toFixed(1),
       lead: `${g.toFixed(1)} CGPA converted with each board's or university's own published formula. Pick yours in the converter below.`,
       answer: `<b>${g.toFixed(1)} CGPA = ${fmt(9.5 * g, 2)}%</b> in CBSE (9.5 × CGPA). For universities it depends on the regulations – see the table.`,

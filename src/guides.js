@@ -7,8 +7,8 @@ const UPD = '2026-12-02';
 module.exports = [
 {
   s: 'image-compression-ultimate-guide', upd: UPD, tools: ['image-compressor', 'image-resizer', 'exam-photo-resizer'],
-  title: 'How to Compress an Image Without Losing Quality (KB Size Guide)',
-  desc: 'How image compression works, how to hit a size like 20 KB or 100 KB, and the mistakes that make photos blurry. A practical guide for forms, WhatsApp and websites.',
+  title: 'How to Compress an Image Without Losing Quality (KB Guide)',
+  desc: 'How image compression works, how to hit a size like 20 KB or 100 KB, and the mistakes that make photos blurry – for forms, WhatsApp and websites.',
   h1: 'How to Compress an Image Without Losing Quality',
   lead: 'Online forms reject photos that are too large, and big images make websites slow. This guide explains what makes a file heavy and how to shrink it while keeping it sharp.',
   body: `
@@ -53,7 +53,7 @@ ${T(['Format', 'Best for', 'Notes'], [
 {
   s: 'jpg-to-png-complete-guide', upd: UPD, tools: ['jpg-to-png', 'png-to-jpg', 'image-compressor'],
   title: 'JPG vs PNG: Differences, and When to Convert JPG to PNG',
-  desc: 'JPG or PNG? Learn the real difference, why converting JPG to PNG makes the file bigger but not better, and which format to use for photos, logos, signatures and forms.',
+  desc: 'JPG or PNG? The real difference, why converting JPG to PNG makes files bigger but not better, and which to use for photos, logos and forms.',
   h1: 'JPG vs PNG: Which One Should You Use?',
   lead: 'JPG and PNG are the two most common image formats, and they are built for different jobs. Picking the right one saves space and avoids rejected uploads.',
   body: `
@@ -91,8 +91,8 @@ ${T(['You have', 'You need', 'Use'], [
 },
 {
   s: 'dpi-checker-print-guide', upd: UPD, tools: ['dpi-checker', 'image-resizer', 'passport-photo-maker'],
-  title: 'DPI Explained: What 300 DPI Means and How Many Pixels You Need to Print',
-  desc: 'What DPI really means, how to work out print size from pixels, the pixels needed for passport photos, 4×6 prints and A4 at 300 DPI, and why changing DPI does not change quality.',
+  title: 'DPI Explained: What 300 DPI Means for Printing',
+  desc: 'What DPI means, how to work out print size from pixels, the pixels needed for passport photos, 4×6 prints and A4, and why DPI isn\'t quality.',
   h1: 'DPI Explained: Pixels, Print Size and 300 DPI',
   lead: 'Forms and print shops often ask for “300 DPI”. Here is what that actually means, and how to check whether your image is big enough to print sharply.',
   body: `
@@ -128,8 +128,8 @@ ${T(['Print size', 'Inches', 'Pixels at 300 DPI'], [
 },
 {
   s: 'instagram-dp-resizer-guide', upd: UPD, tools: ['instagram-dp-resizer', 'image-resizer'],
-  title: 'Instagram Profile Picture Size 2026 (and Post, Story & Reel Sizes)',
-  desc: 'The right Instagram DP size, why your profile picture gets cropped into a circle, and the current post sizes including the 3:4 grid (1080×1440), stories and reels.',
+  title: 'Instagram DP Size 2026 + Post, Story & Reel Sizes',
+  desc: 'The right Instagram profile picture size, why it is cropped to a circle, and current post sizes including the 3:4 grid (1080×1440) and reels.',
   h1: 'Instagram Profile Picture Size and Post Sizes (2026)',
   lead: 'Instagram shows your profile picture as a small circle and crops posts on your profile grid. Here are the sizes to use so nothing important is cut off.',
   body: `
@@ -165,8 +165,8 @@ ${T(['Post type', 'Size (pixels)', 'Ratio'], [
 },
 {
   s: 'global-land-units-conversion-guide', upd: UPD, tools: ['land-area-converter'],
-  title: 'Indian Land Units Explained: Acre, Gaj, Guntha, Cent, Ground, Marla & Bigha',
-  desc: 'How Indian land measurement units convert to square feet: acre, hectare, gaj (sq yard), guntha, cent, ground, ankanam, marla and kanal – and why bigha differs by state.',
+  title: 'Indian Land Units: Acre, Gaj, Guntha, Cent, Marla & Bigha',
+  desc: 'Indian land units in square feet: acre, hectare, gaj, guntha, cent, ground, ankanam, marla and kanal – and why bigha differs by state.',
   h1: 'Indian Land Measurement Units Explained',
   lead: 'Property in India is measured in many local units, and the same plot can be described in acres, guntha or square yards depending on the state. This guide lists the standard values.',
   body: `
@@ -206,8 +206,8 @@ ${T(['Unit', 'Square feet', 'Mainly used in'], [
 },
 {
   s: 'real-time-currency-conversion-guide', upd: UPD, tools: ['currency-converter', 'gst-calculator'],
-  title: 'Currency Conversion in India: Why Your Bank Rate Differs, Forex Markup & GST',
-  desc: 'Why the rate on Google is not what your bank gives you, how card forex markup and GST add about 4% abroad, and how GST on currency exchange is calculated in India.',
+  title: 'Currency Conversion in India: Forex Markup, GST & Real Rates',
+  desc: 'Why your bank\'s rate differs from Google\'s, how card forex markup and GST add about 4% abroad, and how GST on currency exchange works in India.',
   h1: 'Currency Conversion in India: What You Really Pay',
   lead: 'The exchange rate you see online is a reference rate. When you actually pay abroad, shop on a foreign website or exchange cash, banks add a margin and GST. Here is how to estimate the real cost.',
   body: `
@@ -243,8 +243,8 @@ ${T(['Amount exchanged', 'Value on which GST is charged'], [
 },
 {
   s: 'text-to-speech-accessibility-guide', upd: UPD, tools: ['text-to-speech', 'word-counter'],
-  title: 'Text to Speech in Hindi and English: How to Use It and Get Better Voices',
-  desc: 'How browser text to speech works, how to add Hindi and Indian English voices on Android, iPhone and Windows, and practical uses for studying, proofreading and accessibility.',
+  title: 'Text to Speech in Hindi & English: Free Voices Guide',
+  desc: 'How free browser text to speech works, how to add Hindi and Indian English voices on Android, iPhone and Windows, and the best ways to use it.',
   h1: 'Text to Speech in Hindi and English: A Practical Guide',
   lead: 'Text to speech reads any text aloud. It helps with proofreading, studying on the move, learning pronunciation and reading for people with low vision or dyslexia.',
   body: `
@@ -281,8 +281,8 @@ ${T(['Device', 'Where to add voices'], [
 },
 {
   s: 'qr-code-marketing-business-guide', upd: UPD, tools: ['qr-code-generator'],
-  title: 'QR Codes for Small Businesses in India: UPI Payments, Wi-Fi, WhatsApp & Menus',
-  desc: 'How to make and print QR codes for UPI payments, guest Wi-Fi, WhatsApp chat and menus. Static vs dynamic QR codes, print size, testing and safety tips for shops.',
+  title: 'QR Codes for Shops in India: UPI, Wi-Fi & WhatsApp',
+  desc: 'Make and print QR codes for UPI payments, guest Wi-Fi, WhatsApp and menus. Static vs dynamic codes, print size, testing and safety tips.',
   h1: 'QR Codes for Small Businesses: A Practical Guide',
   lead: 'A printed QR code lets customers pay, join your Wi-Fi or message you on WhatsApp with one scan. This guide covers the useful types and how to print them so they scan every time.',
   body: `
@@ -321,8 +321,8 @@ ${T(['QR type', 'What the customer gets', 'Tip'], [
 },
 {
   s: 'word-counter-writing-guide', upd: UPD, tools: ['word-counter', 'case-converter'],
-  title: 'Word and Character Limits: Essays, SOPs, Instagram, X and LinkedIn (2026)',
-  desc: 'How words and characters are counted, reading time, and current character limits for X, Instagram, LinkedIn and Google search snippets – with tips for cutting text to fit.',
+  title: 'Word & Character Limits: Essays, Instagram, X, LinkedIn',
+  desc: 'How words and characters are counted, reading time, and current limits for X, Instagram, LinkedIn and Google snippets – with tips to trim text.',
   h1: 'Word and Character Limits: A Writer\'s Guide',
   lead: 'Assignments, application essays and social media posts all have length limits. Here is how counting works, the common limits, and how to trim text without losing meaning.',
   body: `

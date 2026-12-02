@@ -24,6 +24,8 @@ const OG = fs.existsSync(path.join(OUT, 'og.png'));
 const bySlug = Object.fromEntries(TOOLS.map(t => [t.s, t]));
 
 function head({ title, desc, url, ld = [], noindex, embed }) {
+  // Google shows about 60 characters: drop the brand suffix when it would push the useful words out of view
+  if (title.length > 60 && title.endsWith(' | ConvertWiz')) title = title.slice(0, -13);
   return `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${url}">
 ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
@@ -122,7 +124,9 @@ const examTool = bySlug['exam-photo-resizer'];
 for (const e of EXAMS) {
   const url = '/' + e.s, files = e.items.filter(i => !i.live);
   const title = `${e.n} Photo & Signature Size ${e.year} (Official) + Free Resizer`;
-  const desc = `${e.n} ${e.year} photo and signature size from the official notification: ${e.items.map(i => i.live ? (/live/i.test(i.n) ? 'live photo capture' : i.n.toLowerCase() + ' captured live') : `${i.n.toLowerCase()} ${i.min}–${i.max} KB`).join(', ')}. Resize yours to fit in seconds, free and private.`;
+  const desc = `${e.n} ${e.year} photo & signature size (official notice): ${e.items.map(i => i.live ? (/live/i.test(i.n) ? 'live photo capture' : i.n.toLowerCase() + ' captured live') : `${i.n.toLowerCase()} ${i.min}–${i.max} KB`).join(', ')}.`;
+  // keep the official sizes; add the tagline only when the description still fits in about 160 characters
+  const descFull = desc.length <= 110 ? desc + ' Resize yours to fit in seconds, free and private.' : desc;
   const faq = [
     ...e.items.map(i => [`What is the ${e.n} ${i.n.toLowerCase()} size?`, `${i.spec} (Source: ${e.notice}.)`]),
     [`Is this the latest ${e.n} requirement?`, `These values were checked against the official document on ${CHECKED}: ${e.notice}. Requirements can change with each notification, so always compare with the notice you are applying under.`],
@@ -141,7 +145,7 @@ ${e.decl ? `<h2>Text for the hand-written declaration</h2><p class="note" style=
 <h2>Other exams</h2><div class="chips" style="justify-content:flex-start">${EXAMS.filter(x => x !== e).map(x => `<a class="chip" href="/${x.s}">${esc(x.n)}</a>`).join('')}</div>
 <h2>Related tools</h2><div class="grid">${['image-compressor', 'compress-pdf', 'jpg-to-pdf', 'dpi-checker', 'age-calculator', 'percentage-calculator'].map(x => card(bySlug[x])).join('')}</div>`;
   const pre = files.length ? `<script>window.CW_EXAM=${JSON.stringify({ items: e.items })}</script><script src="${A('e-image.js')}" defer></script>` : '';
-  write(e.s + '.html', head({ title, desc, url, ld }) + shell(' data-tool="' + e.s + '"', main) + pre + '</body></html>');
+  write(e.s + '.html', head({ title, desc: descFull, url, ld }) + shell(' data-tool="' + e.s + '"', main) + pre + '</body></html>');
 }
 { // hub
   const url = '/exam-photo-size';
@@ -184,7 +188,7 @@ ${Object.entries(CATS).map(([k, c]) => `<section data-cat="${k}"><div class="sec
 <section style="margin-top:40px" class="two"><div class="card"><h2 style="margin-top:0">🔒 Private by design</h2><p class="muted">Images, PDFs and text are processed with your browser's own engine. Nothing is uploaded to our servers, which also makes ConvertWiz fast even on mobile data.</p></div>
 <div class="card"><h2 style="margin-top:0">📱 Install as an app</h2><p class="muted">Add ConvertWiz to your home screen from your browser menu for one-tap access. Many tools also work offline after your first visit.</p></div></section>`;
   const ld = [{ '@type': 'WebSite', name: 'ConvertWiz', url: SITE + '/', description: 'Free online converters and calculators for India' }, { '@type': 'Organization', name: 'ConvertWiz', url: SITE, logo: SITE + '/icon-192.png', email: 'support@convertwiz.in', sameAs: SAME_AS }];
-  write('index.html', head({ title: 'ConvertWiz – Free Online Tools: Image, PDF, GST, EMI & Unit Converters', desc: `${TOOLS.length} free online tools: compress images to a target KB, resize exam photos, merge PDFs, GST, EMI and income tax calculators, and unit and currency converters. Fast, private and no sign-up.`, url: '/', ld }) + shell('', main) + '</body></html>');
+  write('index.html', head({ title: 'ConvertWiz – Free Online Tools for Images, PDF, GST & EMI', desc: `${TOOLS.length} free tools: compress images to any KB, resize exam photos, merge PDFs, GST, EMI and tax calculators, unit converters. Private, no sign-up.`, url: '/', ld }) + shell('', main) + '</body></html>');
 }
 
 // ---------- guides (/blog/<slug>, src/guides.js) ----------
