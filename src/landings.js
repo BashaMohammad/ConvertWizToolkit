@@ -33,6 +33,7 @@ module.exports = function landings(EXAMS) {
   const kbL = kb => kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`, kbS = kb => kb >= 1000 ? `${kb / 1000}mb` : `${kb}kb`;
   for (const kb of KBS) {
     const uses = items.filter(i => i.max === kb), K = kbL(kb);
+    const offPx = i => i.w && i.h && !/our preset/i.test(i.spec || ''); // pixel size stated by the notification itself
     const s = `compress-image-to-${kbS(kb)}`;
     P.push({ s, fam: 'kb', tool: 'image-compressor', pre: { kb }, top: KB_TOP.includes(kb),
       title: `Compress Image to ${K} Online – JPG, Photo${kb <= 100 ? ' & Signature' : ' & PNG'}`,
@@ -40,15 +41,22 @@ module.exports = function landings(EXAMS) {
       h1: `Compress Image to ${K}`, nav: K,
       lead: `The target is already set to ${K}. Choose your photo and download a JPG that is ${K} or smaller – it never leaves your device.`,
       answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes, the way most Indian application portals count it. We aim just below the limit so the portal never rejects the file.`,
-      body: (uses.length ? `<h2>Where a ${K} limit is used</h2>${table(['Exam', 'Document', 'Required size'], uses.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), `${i.w && i.h ? i.w + ' × ' + i.h + ' px, ' : ''}${i.min}–${i.max} KB`]))}<p class="src">From each exam's official notification. Open the exam page for the source document.</p>` : '') +
+      body: (uses.length ? `<h2>Where a ${K} limit is used</h2>${table(['Exam', 'Document', 'Required size'], uses.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), `${offPx(i) ? i.w + ' × ' + i.h + ' px, ' : ''}${i.min}–${i.max} KB`]))}<p class="src">From each exam's official notification. Open the exam page for the source document.</p>` : '') +
         `<h2>Tips for a sharp ${K} photo</h2><ul>${[
           kb >= 1000 ? `Phone camera photos are usually several MB. At ${K} you keep the full resolution in most cases, so the photo stays print-quality.` : kb <= 30 ? 'Small limits work best with small images: resize to the pixel size the form asks for first (e.g. 200 × 230 for a photo, 140 × 60 for a signature).' : 'If the photo looks soft, lower the pixel size slightly instead of lowering quality – fewer pixels at good quality look better than many pixels at low quality.',
           'Crop away empty background before compressing – fewer pixels means more detail for your face or signature.',
           'If the form also has a minimum size, use the Exam Photo & Signature Resizer, which keeps the file between the minimum and maximum.',
-          'PNG screenshots compress much better once converted to JPG, which this tool does automatically.'].map(t => `<li>${t}</li>`).join('')}</ul>`,
-      faq: [[`How do I reduce JPG size to ${K} without losing quality?`, `Resize the photo to the pixel size the form asks for first, then compress it here. With fewer pixels the tool can keep a higher quality and still stay under ${K}.${kb <= 50 ? ' For a signature, crop away the empty paper around it first.' : ''}`],
+          'PNG screenshots compress much better once converted to JPG, which this tool does automatically.'].map(t => `<li>${t}</li>`).join('')}</ul>` +
+        `<h2>How the ${K} target works</h2><ol class="steps"><li>The tool first saves your photo at high quality and checks the size.</li><li>If it is over ${K}, it lowers the JPG quality step by step, keeping the highest quality that fits.</li><li>Only if even low quality is too big does it shrink the picture a little (15% at a time) and try again – so small targets are always met.</li></ol>` +
+        `<h2>Why use ConvertWiz for ${K}</h2><ul><li><b>Strict limit:</b> under ${fmt(kb * 1000)} bytes, so it passes portals that count 1 KB as 1,000 or 1,024 bytes.</li><li><b>Many photos at once:</b> select several images; each one is compressed under ${K}.</li><li><b>iPhone photos work:</b> HEIC files are converted to JPG automatically.</li><li><b>Private:</b> everything happens on your device – nothing is uploaded, no sign-up, no watermark.</li></ul>`,
+      faq: [[`What pixel size is a ${K} photo?`, `KB is the file size, pixels are the picture's width and height – they are separate requirements. A ${K} file can be almost any pixel size. ${(uses.find(offPx) ? (u => `For example, ${u.exam}'s notification asks for ${u.w} × ${u.h} px at ${u.min}–${u.max} KB for the ${u.n.toLowerCase()}.`)(uses.find(offPx)) : kb <= 50 ? 'Bank exams (IBPS, SBI) use 200 × 230 px photos and 140 × 60 px signatures, while many others set only a KB range – always follow your own notification.' : 'Use the pixel size your form or website asks for.')}`],
+        [`How do I reduce JPG size to ${K} without losing quality?`, `Resize the photo to the pixel size the form asks for first, then compress it here. With fewer pixels the tool can keep a higher quality and still stay under ${K}.${kb <= 50 ? ' For a signature, crop away the empty paper around it first.' : ''}`],
         [`How do I reduce a photo to ${K} on mobile?`, `Open this page, tap "Choose", pick the photo from your gallery and tap Download. The ${K} target is already set and the photo is processed on your phone.`],
-        kb >= 1000 ? [`Is ${K} the same as ${fmt(kb * 1024 * 1.024)} bytes?`, `Some systems count 1 MB as 1,048,576 bytes (${fmt(kb * 1024 * 1.024)} bytes for ${K}), most portals use 1,000,000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`] : [`Is ${kb} KB the same as ${fmt(kb * 1024)} bytes?`, `Some systems use 1 KB = 1024 bytes (${fmt(kb * 1024)} bytes), most portals use 1000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`]],
+        kb >= 1000 ? [`Is ${K} the same as ${fmt(kb * 1024 * 1.024)} bytes?`, `Some systems count 1 MB as 1,048,576 bytes (${fmt(kb * 1024 * 1.024)} bytes for ${K}), most portals use 1,000,000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`] : [`Is ${kb} KB the same as ${fmt(kb * 1024)} bytes?`, `Some systems use 1 KB = 1024 bytes (${fmt(kb * 1024)} bytes), most portals use 1000. We stay under ${fmt(kb * 1000)} bytes so the file passes both checks.`],
+        ...(kb <= 100 ? [[`My file is smaller than the minimum – how do I make it bigger?`, `Many forms give a range, such as 10–${K}. If your file is too small, use the Exam Photo & Signature Resizer and set the minimum and maximum: it raises the file size to the minimum without changing the picture.`]] : []),
+        [`Can I compress several photos to ${K} at once?`, `Yes. Select or drop several images – each one is compressed to ${K} or less, and "Download all" saves them one after another.`],
+        [`Does it work with iPhone (HEIC) photos?`, `Yes. HEIC photos are converted to JPG and compressed to ${K} in one step.`],
+        [`Are my photos uploaded to a server?`, `No. Compression runs inside your browser, so your photos never leave your phone or computer.`]],
       rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
   }
 
@@ -87,14 +95,17 @@ module.exports = function landings(EXAMS) {
   for (const [w, h] of SIZES) {
     const key = w + 'x' + h, s = `resize-image-to-${key}`;
     const uses = items.filter(i => i.w === w && i.h === h);
+    const isOff = i => !/our preset/i.test(i.spec || ''), offU = uses.filter(isOff), preU = uses.filter(i => !isOff(i)); // official pixel size vs our preset
+    const exList = l => [...new Set(l.map(u => u.exam))].join(', ');
     const mm = v => fmt(v / 300 * 25.4, 1);
     P.push({ s, fam: 'px', tool: 'image-resizer', pre: { w, h, lock: false, mode: 'px' }, top: ['200x230', '140x60', '630x810', '600x600', '1080x1080', '1080x1920', '1920x1080', '1200x630'].includes(key),
       title: `Resize Image to ${w}×${h} Pixels Online – Free | ConvertWiz`,
-      desc: `Resize any photo to exactly ${w} × ${h} px${uses.length ? ' for ' + [...new Set(uses.map(u => u.exam))].join(', ') : KNOWN[key] ? ' – ' + KNOWN[key].toLowerCase() : ''}. Free, private and instant on your phone.`,
+      desc: `Resize any photo to exactly ${w} × ${h} px${offU.length ? ' for ' + exList(offU) : KNOWN[key] ? ' – ' + KNOWN[key].toLowerCase() : preU.length ? ', the size our exam presets use for ' + exList(preU) : ''}. Free, private and instant on your phone.`,
       h1: `Resize Image to ${w} × ${h} Pixels`, nav: `${w}×${h}`,
       lead: `Width ${w} px and height ${h} px are already filled in. Choose your image and download it at exactly this size.`,
       answer: `<b>${w} × ${h} px</b> is an aspect ratio of ${ratio(w, h)}. Printed at 300 DPI it measures ${mm(w)} × ${mm(h)} mm.${KNOWN[key] ? ' Commonly used for: ' + KNOWN[key] + '.' : ''}`,
-      body: (uses.length ? `<h2>Exams that ask for ${w} × ${h} px</h2>${table(['Exam', 'Document', 'Requirement'], uses.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), esc(i.spec)]))}<p class="src">From each exam's official notification. For exam uploads, the <a href="/exam-photo-resizer">Exam Photo &amp; Signature Resizer</a> also meets the KB limits.</p>` : '') +
+      body: (offU.length ? `<h2>Exams that ask for ${w} × ${h} px</h2>${table(['Exam', 'Document', 'Requirement'], offU.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), esc(i.spec)]))}<p class="src">From each exam's official notification. For exam uploads, the <a href="/exam-photo-resizer">Exam Photo &amp; Signature Resizer</a> also meets the KB limits.</p>` : '') +
+        (preU.length ? `<h2>Exams where we use ${w} × ${h} px</h2><p>These notifications set the size in centimetres or only a KB range, not in pixels. ${w} × ${h} px is the size our Exam Photo &amp; Signature Resizer produces for them.</p>${table(['Exam', 'Document', 'What the notification says'], preU.map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), esc(i.spec)]))}` : '') +
         `<h2>Good to know</h2><ul><li>If your photo has a different shape, it is stretched to fill ${w} × ${h}. To avoid that, crop it to ${ratio(w, h)} first, or tick "Lock aspect ratio" to keep the shape.</li><li>Need a file size limit too? Compress the result with the <a href="/image-compressor">Image Compressor</a>.</li></ul>`,
       faq: [[`How do I resize a photo to ${w}×${h} on my phone?`, `Open this page, tap "Choose", select the photo and tap Download. The ${w} × ${h} size is preset and nothing is uploaded.`],
         [`What is ${w}×${h} in cm?`, `At 300 DPI it is ${fmt(w / 300 * 2.54, 2)} × ${fmt(h / 300 * 2.54, 2)} cm; at 200 DPI it is ${fmt(w / 200 * 2.54, 2)} × ${fmt(h / 200 * 2.54, 2)} cm.`]],
@@ -123,8 +134,15 @@ module.exports = function landings(EXAMS) {
       answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).`,
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}
-<p class="note">Assumptions: basic = 50% of CTC (labour code minimum for basic + DA), HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month, FY 2026-27 slabs with standard deduction (₹75,000 new, ₹50,000 old). Your payslip may differ.</p>`,
-      faq: [[`What is the in-hand salary for ${L} LPA?`, `About ${n.main[1]} a month under the new regime with the assumptions above. Variable pay, a different basic percentage or full-basic PF will change it.`],
+<p class="note">Assumptions: basic = 50% of CTC (labour code minimum for basic + DA), HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month, FY 2026-27 slabs with standard deduction (₹75,000 new, ₹50,000 old). Your payslip may differ.</p>
+<h2>Why other calculators show a different figure</h2><p>Take-home pay depends on how your employer structures the CTC. Here is how the monthly in-hand for ${rs(ctc)} changes under the most common differences (new regime):</p>${table(['If your offer has…', 'Monthly in-hand'], [
+        ['Our default (PF on the ₹25,000 wage ceiling)', n.main[1]],
+        ['PF at 12% of full basic (no ceiling)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pf: 'full' }).main[1]],
+        ['Gratuity paid outside CTC', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', gr: 'out' }).main[1]],
+        ['10% variable pay (paid separately)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', vp: 10 }).main[1]],
+        ['No professional tax (e.g. Delhi)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pt: 0 }).main[1]]], 'kv')}<p>Many websites assume PF on the full basic salary. Since the EPF wage ceiling rose to ₹25,000 (September 2026), many employers deduct PF only up to that ceiling, which leaves more in hand. Check the PF line in your offer letter and set it in the calculator above.</p>`,
+      faq: [[`Why is my ${L >= 100 ? '1 crore' : L + ' LPA'} in-hand different on other sites?`, `Usually because of PF: some calculators take 12% of your full basic, while we use the ₹25,000 wage ceiling many employers follow. With PF on the full basic, ${rs(ctc)} gives about ${C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pf: 'full' }).main[1]} a month. Variable pay and gratuity also change the figure.`],
+        [`What is the in-hand salary for ${L} LPA?`, `About ${n.main[1]} a month under the new regime with the assumptions above. Variable pay, a different basic percentage or full-basic PF will change it.`],
         [`How much tax is paid on ${L} lakh CTC?`, `About ${row(n, 'Yearly income tax')} a year in the new regime and ${row(o, 'Yearly income tax')} in the old regime with ₹1.5 lakh of deductions.`]],
       rel: CTCS.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
   }
