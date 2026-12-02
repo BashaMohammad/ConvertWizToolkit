@@ -53,7 +53,7 @@ module.exports = function landings(EXAMS) {
   }
 
   // ---------- A2. compress PDF to N KB (the PDF engine searches for the best quality under the limit) ----------
-  const PKBS = [50, 100, 150, 200, 300, 500, 1000, 2000], PKB_TOP = [100, 200, 500, 1000];
+  const PKBS = [50, 100, 150, 200, 250, 300, 500, 1000, 2000], PKB_TOP = [100, 200, 250, 500, 1000];
   for (const kb of PKBS) {
     const K = kbL(kb), s = `compress-pdf-to-${kbS(kb)}`;
     const tips = kb <= 100 ? [
