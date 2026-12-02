@@ -15,14 +15,15 @@ jobs:
         run: |
           S=https://www.convertwiz.in
           curl -fsS "$S/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//' > urls.txt
-          for f in /ads.txt /robots.txt /indexnow.json /search-index.json /manifest.webmanifest /google20154f508dfe2351.html; do echo "$S$f" >> urls.txt; done
+          for f in /ads.txt /robots.txt /indexnow.json /search-index.json /manifest.webmanifest; do echo "$S$f" >> urls.txt; done
           total=$(wc -l < urls.txt); echo "Checking $total URLs"
           xargs -P 8 -I{} sh -c 'c=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "{}"); [ "$c" = 200 ] || echo "$c {}"' < urls.txt > bad.txt || true
           problems=0
           if [ -s bad.txt ]; then echo "::error::Non-200 URLs:"; cat bad.txt; problems=1; fi
           curl -fsS "$S/ads.txt" | grep -q 'pub-2287734666559045' || { echo "::error::ads.txt missing publisher ID"; problems=1; }
-          curl -fsS "$S/" | grep -q 'ca-pub-2287734666559045' || { echo "::error::AdSense loader missing on homepage"; problems=1; }
+          curl -fsS "$S/" > home.html; grep -q 'ca-pub-2287734666559045' home.html || { echo "::error::AdSense loader missing on homepage"; problems=1; }
           curl -fsS "$S/robots.txt" | grep -q '^Allow: /' || { echo "::error::robots.txt does not allow crawling"; problems=1; }
+          curl -fsSL "$S/google20154f508dfe2351.html" | grep -q 'google-site-verification' || { echo "::error::Search Console verification file missing"; problems=1; }
           key=$(curl -fsS "$S/indexnow.json" | jq -r .key)
           curl -fsS "$S/$key.txt" | grep -qx "$key" || { echo "::error::IndexNow key file missing"; problems=1; }
           server=$(curl -sI "$S/" | grep -i '^server:' | tr -d '\r')
