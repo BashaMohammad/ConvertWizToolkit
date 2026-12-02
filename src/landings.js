@@ -115,7 +115,8 @@ module.exports = function landings(EXAMS) {
   // ---------- C. CTC → in-hand salary ----------
   // whole lakhs 3–50, common fresher offers in half lakhs, and senior packages up to ₹1 crore
   // (none sits close enough to the ₹50 L / ₹1 Cr surcharge thresholds to need marginal relief)
-  const CTCS = [2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
+  // 3.2, 4.2 and 4.8 LPA added 2 Dec 2026: Search Console showed these fresher packages landing on the 32/42/48 lakh pages
+  const CTCS = [2.5, 3, 3.2, 3.5, 4, 4.2, 4.5, 4.8, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
   for (let x = 10; x <= 50; x++) CTCS.push(x);
   CTCS.push(55, 60, 65, 70, 75, 80, 90, 100);
   const CTC_TOP = [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 50];
@@ -127,11 +128,11 @@ module.exports = function landings(EXAMS) {
     const n = C['salary-calculator'].c({ ...sd, ctc, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc, reg: 'old' });
     const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
     P.push({ s, fam: 'ctc', tool: 'salary-calculator', pre: { ctc }, top: CTC_TOP.includes(L),
-      title: `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)`,
+      title: L >= 100 ? `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)` : `${L} LPA In-Hand Salary: ${n.main[1]}/Month (${L} Lakh CTC)`,
       desc: `${L >= 100 ? '1 crore CTC' : L + ' LPA'} in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
       h1: `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
       lead: `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
-      answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).`,
+      answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).` + (L >= 10 && L < 100 && CTCS.includes(L / 10) ? ` Looking for <a href="/${ctcSlug(L / 10)}-ctc-in-hand-salary">${L / 10} LPA (₹${L / 10} lakh)</a> instead?` : ''),
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}
 <p class="note">Assumptions: basic = 50% of CTC (labour code minimum for basic + DA), HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month, FY 2026-27 slabs with standard deduction (₹75,000 new, ₹50,000 old). Your payslip may differ.</p>
