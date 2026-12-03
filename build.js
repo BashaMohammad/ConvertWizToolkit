@@ -12,6 +12,10 @@ const SITE = 'https://www.convertwiz.in', OUT = path.join(__dirname, 'dist');
 // Production = Vercel's production environment, or a Cloudflare build (Pages or Workers) of the main branch.
 const ENV = process.env;
 const PROD = ENV.VERCEL_ENV ? ENV.VERCEL_ENV === 'production' : (ENV.CF_PAGES_BRANCH || ENV.WORKERS_CI_BRANCH) === 'main';
+// GA4 runs only on www.convertwiz.in, and not for the owner: open any page with ?notrack=1 once per device/browser (?notrack=0 undoes it).
+const GA = `<script data-cw-ga>(function(){try{var q=location.search;if(/[?&]notrack=1/.test(q))localStorage.setItem('cw_notrack','1');if(/[?&]notrack=0/.test(q))localStorage.removeItem('cw_notrack');if(location.hostname!=='www.convertwiz.in'||localStorage.getItem('cw_notrack'))return}catch(e){}var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-Q4L9FZPVPZ';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-Q4L9FZPVPZ')})();</script>`;
+// the hash for sitemap lastmod treats this block as the old GA snippet, so this change does not mark every page as updated
+const GA_OLD = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4L9FZPVPZ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Q4L9FZPVPZ');</script>`;
 const ON_VERCEL = !!ENV.VERCEL, COMMIT = ENV.VERCEL_GIT_COMMIT_SHA || ENV.CF_PAGES_COMMIT_SHA || ENV.WORKERS_CI_COMMIT_SHA || '';
 const YEAR = new Date().getFullYear(), TODAY = new Date().toISOString().slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,7 +42,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <script>try{var t=localStorage.getItem('cw_theme');document.documentElement.dataset.theme=t?JSON.parse(t):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
 <link rel="stylesheet" href="${A('app.css')}">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o })}</script>`).join('')}
-${PROD ? `<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q4L9FZPVPZ"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-Q4L9FZPVPZ');</script>
+${PROD ? `${GA}
 ${embed ? '' : `<script>(function(){var d=0;function L(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2287734666559045';document.head.appendChild(s)}['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,L,{once:true,passive:true})});addEventListener('load',function(){setTimeout(L,2500)})})();</script>`}` : ''}
 ${ON_VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : ''}
 </head>`;
@@ -270,7 +274,7 @@ if(u.origin===location.origin){e.respondWith(caches.match(r).then(m=>{const f=fe
 const INDEXNOW_KEY = 'da08b51e196569c1c4a5117adcade186';
 (async () => {
   // Ignore fingerprints, today's date and host-only scripts, so Vercel and Cloudflare builds hash the same.
-  const norm = h => h.replace(/\?v=[0-9a-f]{8}/g, '').replace(/<script defer src="\/_vercel\/[^"]*"><\/script>/g, '').split(TODAY).join('');
+  const norm = h => h.replace(/\?v=[0-9a-f]{8}/g, '').replace(/<script defer src="\/_vercel\/[^"]*"><\/script>/g, '').split(GA).join(GA_OLD).split(TODAY).join('');
   const fileOf = u => path.join(OUT, u === '/' ? 'index.html' : u.slice(1) + '.html');
   const now = {};
   for (const [u] of urls) now[u] = crypto.createHash('md5').update(norm(fs.readFileSync(fileOf(u), 'utf8'))).digest('hex').slice(0, 12);

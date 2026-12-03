@@ -144,6 +144,7 @@
             if (o.ex[7]) r.blob = setDPI(await r.blob.arrayBuffer(), o.ex[7]);
             if (r.blob.size < KBMIN(o.ex[4]) && KBMIN(o.ex[4]) <= KBMAX(o.ex[5])) { r.blob = await padJpeg(r.blob, KBMIN(o.ex[4]) + 512); r.padded = true; } }
           else if (slug === 'image-compressor' && o.kb) r = await fit(img, W, H, type, KBMAX(o.kb), bg);
+          else if (o.rename && f.type === 'image/jpeg') r = { blob: f.slice(0, f.size, 'image/jpeg'), w: W, h: H, renamed: true }; // JPEG → .jpg: same bytes, new name
           else { const cv = draw(img, W, H, bg); r = { blob: await enc(cv, type, o.q), w: cv.width, h: cv.height }; }
           if (run !== seq) return;
           if (slug === 'image-compressor' && r.blob.size >= f.size && EXT[f.type]) { r = { blob: f, w: img.naturalWidth, h: img.naturalHeight, kept: true }; }
@@ -153,6 +154,7 @@
           let msg = size(f.size) + ' → ' + size(r.blob.size) + ' • ' + r.w + '×' + r.h;
           let cls = diff >= 0 ? 'ok' : 'muted';
           if (slug === 'exam-photo-resizer') { const b = r.blob.size; if (b > KBMAX(o.ex[5])) { msg += ' • still above the maximum – try smaller pixel dimensions'; cls = 'bad'; } else if (b < KBMIN(o.ex[4])) { msg += ' • below the minimum KB – use a clearer or larger original'; cls = 'bad'; } else { msg += ' • ✓ within ' + o.ex[4] + '–' + o.ex[5] + ' KB' + (r.padded ? ' (size raised to meet the minimum; image unchanged)' : ''); cls = 'ok'; } }
+          else if (r.renamed) { msg += ' • saved as .jpg – same picture, no quality lost'; cls = 'ok'; }
           else if (r.kept) { msg += ' • already well compressed – original kept'; cls = 'ok'; }
           else if (slug === 'image-compressor' || slug === 'png-to-jpg' || slug === 'webp-converter' || slug === 'heic-to-jpg' || slug === 'avif-to-jpg') msg += ' • ' + (!EXT[f.type] ? 'converted to ' + EXT[r.blob.type].toUpperCase() : diff >= 0 ? fmt(diff, 0) + '% smaller' : fmt(-diff, 0) + '% larger');
           row.replaceChildren(thumb, el('div', { class: 'nm' }, el('b', {}, name), el('small', { class: cls }, msg)), el('button', { class: 'btn sm', onclick: () => download(r.blob, name) }, '⬇ Download'), CW.canShareFile(r.blob, name) ? el('button', { class: 'btn sm sec', title: 'Share', onclick: () => CW.shareFile(r.blob, name) }, '📤') : '');

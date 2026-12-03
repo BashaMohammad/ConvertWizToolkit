@@ -197,6 +197,20 @@
         const p = F[0] * v.cg + F[1], need = t => (t - F[1]) / F[0];
         return { main: ['Percentage', fmt(Math.max(p, 0), 2) + '%'], rows: [['Formula', F[2]], ...[60, 65, 75].map(t => ['CGPA needed for ' + t + '%', need(t) > 10 ? 'Not reachable' : fmt(Math.max(need(t), 0), 2)])],
           note: 'Formulas are taken from each board’s or university’s own published rules. If your grade sheet prints a different formula, use “Custom”.' }; } },
+    'gratuity-calculator': {
+      f: [['wage', 'Last monthly basic + DA', 50000, { suf: '₹', hint: 'Basic pay plus dearness allowance from your latest payslip' }], ['yrs', 'Years of service', 7, { suf: 'years', min: 0, step: 1 }], ['mos', 'Plus months', 8, { suf: 'months', min: 0, max: 11, step: 1 }],
+        ['type', 'Employment type', 'perm', { sel: [['perm', 'Permanent employee'], ['ft', 'Fixed-term contract']] }], ['cov', 'Is your employer covered by the gratuity law?', 'yes', { sel: [['yes', 'Yes – 10+ employees (most firms)'], ['no', 'No – under 10 employees']] }],
+        ['tot', 'Total monthly pay (optional)', 0, { suf: '₹', hint: 'Gross monthly pay. Under the labour codes, if allowances are more than half of it, the extra counts as wages for gratuity. Leave 0 to skip.' }]],
+      c(v) { const CAP = 2000000, cov = v.cov === 'yes', mos = Math.min(Math.max(v.mos, 0), 11), yrs = Math.max(Math.floor(v.yrs), 0);
+        const wage = Math.max(v.wage, v.tot > 0 ? v.tot / 2 : 0), n = cov ? yrs + (mos > 6 ? 1 : 0) : yrs, div = cov ? 26 : 30, need = v.type === 'ft' ? 1 : 5;
+        const g = wage * 15 / div * n, pay = Math.min(g, CAP), ok = yrs + mos / 12 >= need, ins = [];
+        const rows = [['Wages used', rs(wage) + (wage > v.wage ? ' (50% of total pay)' : '')], ['Years counted', n + (cov && mos > 6 ? ' (' + yrs + ' years ' + mos + ' months rounds up)' : '')], ['Formula', rs(wage) + ' × 15 ÷ ' + div + ' × ' + n], ['Tax-free part', rs(Math.min(pay, CAP))]];
+        if (!ok) ins.push((v.type === 'ft' ? 'Fixed-term employees qualify after 1 year of continuous service.' : 'Permanent employees qualify after 5 years of continuous service.') + ' The 5-year rule does not apply on death or disablement.');
+        if (wage > v.wage) ins.push('Your allowances are more than half of your pay, so ' + rs(wage - v.wage) + ' a month is added to wages for gratuity under the labour codes.');
+        ins.push('Each extra year of service adds about ' + rs(wage * 15 / div) + ' to your gratuity at today’s wage.');
+        if (g > CAP) ins.push('The legal maximum is ₹20 lakh. Your employer may pay more, but anything above ₹20 lakh is taxable.');
+        else if (cov && mos <= 6 && yrs >= need - 1) ins.push('Staying ' + (7 - mos) + ' more month' + (7 - mos === 1 ? '' : 's') + ' would count as another full year (+' + rs(wage * 15 / 26) + ').');
+        return { main: [ok ? 'Gratuity payable' : 'Gratuity (once eligible)', rs(pay)], rows, ins, note: 'Estimate under the Code on Social Security, 2020 (in force since 21 November 2025). Your employer’s payout may differ slightly.' }; } },
     'attendance-calculator': {
       f: [['held', 'Classes held so far', 60, { min: 0, step: 1 }], ['att', 'Classes attended', 42, { min: 0, step: 1 }], ['req', 'Required attendance', 75, { suf: '%', min: 1, max: 100, step: 1 }]],
       c(v) {
