@@ -215,7 +215,7 @@ details.more-chips{background:none;border:0;padding:0;margin:10px 0 0}details.mo
 .scroll.full{max-height:none}
 /* exam resizer extras */
 .chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:500;cursor:pointer;line-height:1.35}.chk input{width:18px;height:18px;flex:none;accent-color:var(--pri)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}@media(max-width:520px){.grid2{grid-template-columns:1fr}}
+.grid2[hidden]{display:none}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}@media(max-width:520px){.grid2{grid-template-columns:1fr}}
 .xrow{display:flex;gap:10px;align-items:center}.xrow input[type=range]{flex:1}
 .fi .btn{flex:none}
 @media(max-width:480px){.fi{flex-wrap:wrap}.fi .nm{flex:1 1 calc(100% - 80px)}.fi .btn{margin-left:76px}}

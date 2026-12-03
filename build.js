@@ -64,7 +64,7 @@ const card = t => `<a class="tc" data-c="${t.c}" href="/${t.s}" data-k="${esc((t
 const crumb = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const faqLd = f => ({ '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
-const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches' };
+const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches', size: 'Photo size in KB' };
 // Chip lists stay short: a few useful values in view, the rest behind one "Show all" link (still crawlable HTML).
 const chipRow = ls => `<div class="chips" style="justify-content:flex-start">${ls.map(([h, n]) => `<a class="chip" href="${h}">${esc(n)}</a>`).join('')}</div>`;
 const chipSet = (show, all) => show.length >= all.length ? chipRow(all) : chipRow(show) + (rest => `<details class="more-chips"><summary>${rest.length} more</summary>${chipRow(rest)}</details>`)(all.filter(x => !show.includes(x)));
@@ -102,7 +102,7 @@ ${l.body}
 <h2>Frequently asked questions</h2>${l.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <h2>${esc(FAM[l.fam])}</h2>${nearChips(l)}
 <p style="margin-top:22px"><a class="btn sec" href="/${t.s}">Open the full ${esc(t.n)} →</a></p>`;
-  write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
+  write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}${l.exam ? ';window.CW_EXAM=' + JSON.stringify({ items: l.exam }) : ''}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
 }
 
 // ---------- embeddable calculators ----------

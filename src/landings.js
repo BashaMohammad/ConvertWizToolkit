@@ -77,16 +77,79 @@ module.exports = function landings(EXAMS) {
       'Photos inside the PDF take most of the space. If it is still too big, the tool re-saves pages as images at the best quality that fits.',
       'For email attachments, a smaller file opens faster on phones – try 500 KB if the recipient only needs to read it.'];
     P.push({ s, fam: 'pdfkb', tool: 'compress-pdf', pre: { kb }, top: PKB_TOP.includes(kb),
-      title: `Compress PDF to ${K} Online Free – No Upload, No Watermark`,
+      title: `Compress PDF to ${K} – Reduce PDF Size to ${K} Online Free`,
       desc: `Reduce a PDF to under ${K} for exam, job and government forms. Free, private and works on your phone – the file never leaves your device.`,
       h1: `Compress PDF to ${K}`, nav: K,
       lead: `The target is already set to ${K}. Choose your PDF and download a file that is ${K} or smaller.`,
       answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes. The tool first tries a lossless clean-up and only re-saves pages as images if that is not enough, choosing the highest quality that still fits.`,
       body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>`,
-      faq: [[`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
+      faq: [[`How do I reduce PDF size to ${K}?`, `Choose your PDF above – the ${K} target is already set – and tap Compress PDF. The tool tries a lossless clean-up first and re-saves pages as images only if needed, so you get the sharpest file under ${K}. No upload and no watermark.`],
+        [`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
         [`Will the text stay readable at ${K}?`, kb <= 100 ? `For one or two scanned pages, yes – especially with black & white. Long documents may not fit in ${K}; upload only the pages you need.` : `Usually yes. If the lossless clean-up is enough, the text even stays selectable.`]],
       rel: PKBS.filter(x => x !== kb).map(x => [`/compress-pdf-to-${kbS(x)}`, kbL(x)]) });
   }
+
+  // ---------- A3. photo size hubs (3 Dec 2026): reduce / increase image size in KB, signature resizer ----------
+  // Search demand seen on big tool sites: "reduce image size in kb", "signature resize", "increase image size in kb".
+  const kbChips = l => `<div class="chips" style="justify-content:flex-start">${l.map(kb => `<a class="chip" href="/compress-image-to-${kbS(kb)}">${kbL(kb)}</a>`).join('')}</div>`;
+  const sizeRel = me => [['/reduce-image-size-in-kb', 'Reduce size in KB'], ['/increase-image-size-in-kb', 'Increase size in KB'], ['/signature-resizer', 'Signature resizer'], ['/compress-image-to-20kb', '20 KB'], ['/compress-image-to-50kb', '50 KB'], ['/compress-image-to-100kb', '100 KB']].filter(x => x[0] !== '/' + me);
+  // every exam's photo and signature limits, merged where exams share the same values
+  const byLimits = re => { const m = new Map(); for (const i of items.filter(x => re.test(x.n) && x.w)) { const k = [i.w, i.h, i.min, i.max].join('|'); m.has(k) ? m.get(k).exams.push(i) : m.set(k, { ...i, exams: [i] }); } return [...m.values()]; };
+  const sigs = byLimits(/^Signature/), photos = byLimits(/^Photograph/);
+  const examLinks = g => g.exams.map(i => `<a href="/${i.page}">${esc(i.exam)}</a>`).join(', ');
+  const limitsTable = (gs, what) => table(['Exam', `${what} size`, 'File size'], gs.map(g => [examLinks(g), /our preset/i.test(g.spec || '') ? `${g.w} × ${g.h} px <small>(our preset)</small>` : `${g.w} × ${g.h} px`, `${g.min}–${g.max}&nbsp;KB`]));
+
+  P.push({ s: 'reduce-image-size-in-kb', fam: 'size', tool: 'image-compressor', pre: { kb: 50 },
+    title: 'Reduce Image Size in KB – Photo Size Reducer (20, 50, 100 KB)',
+    desc: 'Reduce photo size in KB online: type any limit such as 20, 50 or 100 KB and get a JPG under it. Works for exam forms, iPhone HEIC and batches. Free, nothing uploaded.',
+    h1: 'Reduce Image Size in KB', nav: 'Reduce in KB',
+    lead: 'Type the KB limit your form asks for (50 KB is filled in), choose your photos and download JPGs that fit. Everything runs on your device.',
+    answer: '<b>Enter the maximum size in KB</b> in the "Target max size" box. The tool keeps the highest JPG quality that stays under that limit and only shrinks the picture if quality alone is not enough.',
+    body: `<h2>Pick a size</h2><p>Each page below has the target already set:</p>${kbChips([10, 20, 30, 50, 100, 200, 500, 1000])}<details class="more-chips"><summary>All sizes</summary>${kbChips(KBS)}</details>
+<h2>Common photo limits in Indian exam forms</h2>${limitsTable(photos, 'Photo')}<p class="src">From each exam's official notification. Where a notification gives only centimetres or a KB range, the pixel size is the one our resizer uses. For a size range (minimum and maximum), use the <a href="/exam-photo-resizer">Exam Photo &amp; Signature Resizer</a>.</p>
+<h2>KB, MB and pixels – what is the difference?</h2><ul><li><b>KB and MB are file size.</b> 1 MB = 1,000 KB. A phone photo is usually 2–5 MB, so a 50 KB limit means making it about 50–100 times smaller.</li><li><b>Pixels are picture size</b> (width × height). A form may ask for both, such as 200 × 230 px and 20–50 KB.</li><li>Fewer pixels make small KB limits easy: resize first, then compress, and the photo stays sharp.</li></ul>
+<h2>How to reduce image size in KB on your phone</h2><ol class="steps"><li>Open this page and type your limit in KB, for example 20.</li><li>Tap "Drop images here" and pick the photo from your gallery. HEIC photos from iPhone are converted automatically.</li><li>Check the new size shown under the file and tap Download.</li></ol>`,
+    faq: [['How do I reduce a photo from MB to KB?', 'Type the KB limit, such as 100, in the "Target max size" box and add the photo. A 3 MB phone photo comes out under 100 KB, usually without any visible change at normal viewing size.'],
+      ['How do I reduce image size in KB without losing quality?', 'Use the largest KB limit your form allows, and resize to the pixel size the form asks for before compressing. Fewer pixels at good quality look better than many pixels at low quality.'],
+      ['My form needs a minimum KB too. What should I use?', 'Use the Exam Photo & Signature Resizer. It keeps the file between the minimum and maximum, and raises the size if it falls below the minimum.'],
+      ['Can I reduce the size of many photos at once?', 'Yes. Select several photos – each is reduced to the same KB limit, and "Download all" saves them one after another.'],
+      ['Is there a limit on file size or number of photos?', 'No limit is set by us. Very large photos may take a few seconds on older phones because the work happens on your device.'],
+      ['Are my photos uploaded?', 'No. Everything runs inside your browser, so your photos never leave your phone or computer.']],
+    rel: sizeRel('reduce-image-size-in-kb') });
+
+  // signature presets for every exam, offered in the resizer's dropdown (official values; pixel size is our preset where the notice gives cm)
+  const sigItems = sigs.map(g => ({ id: g.exams[0].page.replace('-photo-signature-size', '') + '-signature', n: [...new Set(g.exams.map(i => i.exam))].join(' / ') + ' signature', w: g.w, h: g.h, min: g.min, max: g.max }));
+  P.push({ s: 'signature-resizer', fam: 'size', tool: 'exam-photo-resizer', pre: {}, exam: sigItems,
+    title: 'Signature Resizer – Resize Signature to 10–20 KB, 140×60 px & More',
+    desc: 'Resize a scanned signature to the exact pixel size and KB range for SSC, IBPS, SBI, UPSC, NEET, JEE, CTET and RRB forms. Whitens grey paper. Free, nothing uploaded.',
+    h1: 'Signature Resizer for Exam Forms', nav: 'Signature resizer',
+    lead: 'Choose your exam, add a photo of your signature and download a JPG at the exact size and KB range. It never leaves your device.',
+    answer: '<b>Most bank exams ask for 140 × 60 px, 10–20 KB.</b> SSC asks for 10–20 KB at about 6 × 2 cm. Pick your exam in the list below – the size and KB range are filled in from its notification.',
+    body: `<h2>Signature size for each exam</h2>${limitsTable(sigs, 'Signature')}<p class="src">From each exam's official notification (open the exam page for the source). "Our preset" means the notification gives centimetres or only a KB range and this is the pixel size we produce.</p>
+<h2>How to get a clean signature photo</h2><ul><li>Sign with a black (or dark blue) pen on plain white paper. Bank exams require black ink and no capital letters.</li><li>Take the photo in daylight, straight from above, so the paper fills most of the frame.</li><li>Tick <b>Clean up signature</b> above to turn grey paper and shadows white – the ink stays dark.</li><li>Do not sign on lined or coloured paper, and do not use a digital or typed signature unless the form allows it.</li></ul>`,
+    faq: [['What is the signature size for SSC?', 'SSC CGL and CHSL ask for a JPG of 10–20 KB, about 6 cm wide and 2 cm high. Choose "SSC CGL / SSC CHSL signature" above – it outputs 472 × 157 px (6 × 2 cm at 200 DPI).'],
+      ['What is the signature size for IBPS and SBI?', '140 × 60 pixels (preferred), 10–20 KB, JPG, signed in black ink and not in capital letters.'],
+      ['My signature is below 10 KB. How do I increase it?', 'The resizer raises the quality first. If the file is still under the minimum, it adds harmless padding so the file reaches the minimum size. The signature image itself does not change.'],
+      ['How do I remove the grey background from my signature?', 'Tick "Clean up signature". It whitens the paper and shadows; raise the strength if grey remains, lower it if thin strokes fade.'],
+      ['Can I resize my signature on mobile?', 'Yes. Take a photo of your signature, open this page, choose your exam and add the photo. The JPG downloads to your phone.'],
+      ['Is my signature uploaded anywhere?', 'No. Everything runs in your browser, so your signature never leaves your device.']],
+    rel: sizeRel('signature-resizer') });
+
+  P.push({ s: 'increase-image-size-in-kb', fam: 'size', tool: 'exam-photo-resizer', pre: { ex: ['custom', 'Custom size', 2000, 2000, 50, 100, true] },
+    title: 'Increase Image Size in KB – Make a Photo 20, 50 or 100 KB',
+    desc: 'Increase photo or signature size in KB when a form says "file too small". Set the minimum and maximum KB and get a JPG inside the range. Free, nothing uploaded.',
+    h1: 'Increase Image Size in KB', nav: 'Increase in KB',
+    lead: 'Forms often reject files below a minimum, such as 10 KB or 20 KB. Type the minimum and maximum (50–100 KB is filled in), add your image and download a JPG inside that range.',
+    answer: '<b>Set "Min size" to the minimum your form asks for.</b> The tool first saves the image at higher quality; if it is still too small, it adds harmless padding data to reach the minimum. The picture itself is not changed or stretched.',
+    body: `<h2>When you need a bigger file</h2><ul><li><b>Signatures</b> are mostly white paper, so they compress to 3–8 KB – below the 10 KB many forms require.</li><li><b>Small or old photos</b> (for example from WhatsApp) can be under the 20 KB minimum for exam photos.</li><li>Some portals check only the file size, not the pixels. Raising the KB is enough there.</li></ul>
+<h2>Minimum sizes in Indian exam forms</h2>${table(['Exam', 'Document', 'Allowed size'], items.filter(i => i.min >= 10 && /^(Photograph|Signature)/.test(i.n)).map(i => [`<a href="/${i.page}">${esc(i.exam)}</a>`, esc(i.n), `${i.min}–${i.max} KB`]))}<p class="src">From each exam's official notification.</p>
+<h2>How it works</h2><ol class="steps"><li>Your image keeps its own size (up to 2000 px on the longest side) – change Width and Height if your form also fixes the pixels.</li><li>The tool saves the JPG at the highest quality that stays under the maximum.</li><li>If that is still below the minimum, padding is added inside the file until it reaches the minimum. The file stays a normal JPG that opens everywhere.</li></ol>`,
+    faq: [['How do I increase a photo from 5 KB to 20 KB?', 'Type 20 in "Min size (KB)" and a higher number such as 50 in "Max size (KB)", then add the photo. The downloaded JPG will be between 20 and 50 KB.'],
+      ['Does increasing the KB improve photo quality?', 'No. Extra KB cannot add detail that is not in the photo. It only makes the file meet the minimum size. For a clearer picture, take a new photo or scan.'],
+      ['Will the exam portal accept a padded file?', 'Yes. It is a standard JPG; padding sits in a comment section that every viewer ignores, and portals only check the type and size.'],
+      ['How do I increase the signature size to 10 KB?', 'Use the Signature Resizer and pick your exam – it already uses the right minimum and maximum, such as 10–20 KB.'],
+      ['Are my files uploaded?', 'No. Everything runs inside your browser, so your images never leave your device.']],
+    rel: sizeRel('increase-image-size-in-kb') });
 
   // ---------- B. resize image to W × H ----------
   const SIZES = [[200, 230], [140, 60], [240, 240], [800, 400], [413, 531], [630, 810], [472, 157], [350, 200], [276, 354], [600, 600], [1080, 1080], [1080, 1350], [1080, 1920], [1920, 1080], [1200, 630], [500, 500], [300, 300], [3508, 2480].reverse()];

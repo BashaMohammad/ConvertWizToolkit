@@ -109,7 +109,7 @@
       const setP = p => { o.ex = p.slice(); [w.value, h.value, mn.value, mx.value] = p.slice(2, 6); };
       const ps = el('select', {}, PRESETS.map(p => el('option', { value: p[0] }, p[1]))); ps.onchange = () => { setP(PRESETS.find(p => p[0] === ps.value)); go(); };
       [w, h, mn, mx].forEach((i, k) => { let t; i.onchange = () => { clearTimeout(t); if (o.ex[2 + k] === +i.value) return; o.ex[2 + k] = +i.value; ps.value = 'custom'; go(); }; i.oninput = () => { clearTimeout(t); t = setTimeout(i.onchange, 700); }; });
-      setP(PRESETS[0]);
+      setP(o.ex); ps.value = PRESETS.some(p => p[0] === o.ex[0]) ? o.ex[0] : 'custom'; // pages may pre-select a preset or a custom size via CW_PRE.ex
       opts.append(el('div', { style: 'grid-column:1/-1' }, fld(EXAM ? 'Document' : 'Preset', ps, EXAM ? 'Values from the official notification shown below. Choose the document you are uploading.' : 'Presets are common requirements. Always match the exact values in your exam notification.')), fld('Width (px)', w), fld('Height (px)', h), fld('Min size (KB)', mn), fld('Max size (KB)', mx));
       // optional extras: signature clean-up, name & date strip
       o.clean = false; o.thr = 215; o.nd = false; o.name = ''; o.date = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
