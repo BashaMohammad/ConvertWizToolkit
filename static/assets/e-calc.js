@@ -197,6 +197,19 @@
         const p = F[0] * v.cg + F[1], need = t => (t - F[1]) / F[0];
         return { main: ['Percentage', fmt(Math.max(p, 0), 2) + '%'], rows: [['Formula', F[2]], ...[60, 65, 75].map(t => ['CGPA needed for ' + t + '%', need(t) > 10 ? 'Not reachable' : fmt(Math.max(need(t), 0), 2)])],
           note: 'Formulas are taken from each board’s or university’s own published rules. If your grade sheet prints a different formula, use “Custom”.' }; } },
+    'sukanya-samriddhi-calculator': {
+      f: [['dep', 'Yearly deposit', 50000, { suf: '₹', min: 250, max: 150000, hint: '₹250 to ₹1,50,000 a year, paid for the first 15 years' }], ['age', 'Girl’s age when the account is opened', 2, { suf: 'years', min: 0, max: 10, step: 1 }],
+        ['rate', 'Interest rate', 8.2, { suf: '% a year', step: 0.1, hint: '8.2% for Oct–Dec 2026. The government reviews it every quarter.' }], ['yr', 'Year of opening', 2026, { min: 2015, max: 2040, step: 1 }]],
+      c(v) { const dep = Math.min(Math.max(v.dep, 0), 150000), r = v.rate / 100, ins = []; let bal = 0, at18 = 0; const sched = [];
+        for (let y = 1; y <= 21; y++) { if (y <= 15) bal += dep; bal *= 1 + r; sched.push(bal); if (v.age + y === 17) at18 = bal; }
+        const inv = dep * 15, intr = bal - inv, matYr = v.yr + 21, age21 = v.age + 21;
+        const rows = [['Total deposited (15 years)', rs(inv)], ['Interest earned', rs(intr)], ['Matures in', matYr + ' (girl aged ' + age21 + ')'], ['Balance after 15 years', rs(sched[14])], ['Last deposit', String(v.yr + 14)]];
+        if (v.dep > 150000) ins.push('The maximum deposit is ₹1,50,000 a year, so this uses ₹1,50,000.');
+        if (v.age > 10) ins.push('The account can only be opened before the girl turns 10.');
+        if (at18 > 0) ins.push('At 18, she can withdraw up to 50% of the balance for higher education – about ' + rs(at18 / 2) + ' on these numbers.');
+        ins.push('Interest and maturity are tax-free, and deposits qualify for the ₹1.5 lakh Section 80C deduction under the old tax regime.');
+        ins.push('Deposit before the 5th of April each year to earn interest for the whole year.');
+        return { main: ['Maturity value (tax-free)', rs(bal)], rows, ins, bar: [['Deposits', inv, 'var(--pri)'], ['Interest', intr, '#10b981']], table: { title: 'Balance by year', head: ['Year', 'Age', 'Deposit', 'Balance'], rows: sched.map((b, k) => [String(v.yr + k), String(v.age + k + 1), k < 15 ? rs(dep) : '–', rs(b)]) }, note: 'Estimate at a fixed rate. The real rate changes each quarter, and interest is worked out on the lowest balance between the 5th and the end of each month.' }; } },
     'gratuity-calculator': {
       f: [['wage', 'Last monthly basic + DA', 50000, { suf: '₹', hint: 'Basic pay plus dearness allowance from your latest payslip' }], ['yrs', 'Years of service', 7, { suf: 'years', min: 0, step: 1 }], ['mos', 'Plus months', 8, { suf: 'months', min: 0, max: 11, step: 1 }],
         ['type', 'Employment type', 'perm', { sel: [['perm', 'Permanent employee'], ['ft', 'Fixed-term contract']] }], ['cov', 'Is your employer covered by the gratuity law?', 'yes', { sel: [['yes', 'Yes – 10+ employees (most firms)'], ['no', 'No – under 10 employees']] }],

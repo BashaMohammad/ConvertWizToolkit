@@ -24,8 +24,31 @@
   function download(blob, name) {
     const a = el('a', { href: URL.createObjectURL(blob), download: name });
     D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    track('download', { tool: tool() });
+    track('download', { tool: tool() }); askResult();
   }
+  // PWA install: keep the browser's prompt and offer it from a small button (footer + after a download)
+  let installEvt = null;
+  W.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; D.querySelectorAll('.cw-install').forEach(b => b.hidden = false); });
+  W.addEventListener('appinstalled', () => { installEvt = null; D.querySelectorAll('.cw-install').forEach(b => b.hidden = true); track('app_installed'); });
+  async function install() { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({})); track('install_prompt', { outcome: r.outcome || 'unknown' }); installEvt = null; D.querySelectorAll('.cw-install').forEach(b => b.hidden = true); }
+  D.addEventListener('click', e => { if (e.target.closest && e.target.closest('.cw-install')) install(); });
+  const fb = D.querySelector('footer .cols > div'); if (fb) fb.append(el('div', { style: 'margin-top:10px' }, el('button', { class: 'btn sm sec cw-install', hidden: !installEvt }, '📲 Install app')));
+  const installBtn = cls => { const b = el('button', { class: 'btn sm sec cw-install ' + (cls || ''), hidden: !installEvt }, '📲 Install app'); return b; };
+  // After the first download of the day: "Did the form accept it?" – counted anonymously, no data leaves except the yes/no event
+  function askResult() {
+    if (D.querySelector('.cw-ask') || store.get('askDay') === new Date().toDateString()) return; store.set('askDay', new Date().toDateString());
+    setTimeout(() => {
+      const close = () => card.remove();
+      const body = el('div', { class: 'cw-ask-b' }, el('b', {}, 'Did the form accept your file?'),
+        el('div', { class: 'btns' }, el('button', { class: 'btn sm', onclick: () => { track('form_result', { tool: tool(), accepted: 'yes' }); body.replaceChildren(el('b', {}, 'Great – good luck! 🎉'), el('small', {}, 'Install ConvertWiz to use it offline next time.'), el('div', { class: 'btns' }, installBtn(), el('button', { class: 'btn sm sec', onclick: close }, 'Close'))); if (!installEvt) setTimeout(close, 2500); } }, '👍 Yes'),
+          el('button', { class: 'btn sm sec', onclick: () => { track('form_result', { tool: tool(), accepted: 'no' }); body.replaceChildren(el('b', {}, 'Sorry! Things to check:'), el('ul', {}, el('li', {}, 'The exact KB range and pixel size in your notice – many forms have a minimum too.'), el('li', {}, 'The file type (JPG vs PDF) and the file name rules.'), el('li', {}, el('a', { href: '/exam-photo-resizer' }, 'Exam Photo & Signature Resizer'), ' sets size and KB together.')), el('small', {}, 'Still stuck? Mail support@convertwiz.in with the form name.'), el('div', { class: 'btns' }, el('button', { class: 'btn sm sec', onclick: close }, 'Close'))); } }, '👎 No'),
+          el('button', { class: 'btn sm sec', onclick: () => { track('form_result', { tool: tool(), accepted: 'not_yet' }); close(); } }, 'Not uploaded yet')));
+      const card = el('div', { class: 'cw-ask', role: 'dialog', 'aria-label': 'Quick question' }, el('button', { class: 'ibtn cw-x', title: 'Close', onclick: close }, '✕'), body);
+      D.body.append(card);
+    }, 4000);
+  }
+
+
   const loaded = {};
   function loadScript(src) {
     return loaded[src] || (loaded[src] = new Promise((ok, no) => { const s = el('script', { src, async: true }); s.onload = ok; s.onerror = () => no(new Error('Could not load ' + src)); D.head.append(s); }));

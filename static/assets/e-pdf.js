@@ -69,6 +69,24 @@
       btn.onclick = async () => { msg.replaceChildren(); busy(btn, true); try { const { PDFDocument, degrees } = await LIB(); const d = await PDFDocument.load(await file.arrayBuffer()); d.getPages().forEach(p => p.setRotation(degrees((p.getRotation().angle + deg) % 360))); download(pdfBlob(await d.save()), base(file.name) + '-rotated.pdf'); msg.append(el('p', { class: 'ok' }, '✓ Rotated ' + d.getPageCount() + ' pages')); } catch (e) { err(msg, e); } busy(btn, false); };
       box.append(el('div', { style: 'max-width:320px;margin-bottom:14px' }, el('label', {}, 'Rotation'), s), CW.drop({ accept: 'application/pdf', icon: '🔃', label: 'Choose a PDF', onFiles: f => { file = f[0]; btn.disabled = false; msg.replaceChildren(el('p', {}, '📄 ' + file.name + ' (' + size(file.size) + ')')); } }), el('div', { class: 'btns' }, btn), msg);
     },
+    // Increase PDF size: forms that reject files below a minimum. Adds an unused padding object; pages, text and quality are not changed.
+    'increase-pdf-size'(box) {
+      let file; const msg = el('div'), btn = el('button', { class: 'btn', disabled: true }, '📈 Increase size');
+      const kbIn = el('input', { type: 'number', min: 1, value: (window.CW_PRE || {}).kb || 100, inputmode: 'numeric' });
+      const chips = el('div', { class: 'chips', style: 'justify-content:flex-start;margin:6px 0 0' }, [50, 100, 200, 300, 500, 1000].map(k => el('button', { type: 'button', class: 'chip', onclick: () => { kbIn.value = k; } }, k >= 1000 ? k / 1000 + ' MB' : k + ' KB')));
+      btn.onclick = async () => { msg.replaceChildren(); busy(btn, true, 'Working…');
+        try { const { PDFDocument } = await LIB(), src = await file.arrayBuffer(), want = Math.round(+kbIn.value * 1024) + 512;
+          if (!(+kbIn.value > 0)) throw Object.assign(new Error('Enter the minimum size in KB.'), { user: true });
+          if (file.size >= want) { msg.append(el('p', { class: 'ok' }, '✓ This PDF is already ' + size(file.size) + ', which is at least ' + kbIn.value + ' KB. No change needed.')); return; }
+          const d = await PDFDocument.load(src), plain = await d.save({ useObjectStreams: false }), pad = Math.max(0, want - plain.length - 64);
+          d.context.register(d.context.stream(new Uint8Array(pad).fill(32)));
+          const out = await d.save({ useObjectStreams: false }), b = pdfBlob(out), nm = base(file.name) + '-' + Math.round(out.length / 1024) + 'kb.pdf';
+          download(b, nm);
+          msg.append(el('p', { class: 'ok' }, '✓ ' + size(file.size) + ' → ' + size(out.length) + ' • ' + d.getPageCount() + ' page' + (d.getPageCount() > 1 ? 's' : '') + ' unchanged • downloaded as ' + nm), el('div', { class: 'btns' }, el('button', { class: 'btn sm sec', onclick: () => download(b, nm) }, '⬇ Download again')));
+        } catch (e) { err(msg, e); } finally { busy(btn, false, '📈 Increase size'); } };
+      box.append(el('div', { style: 'max-width:360px;margin-bottom:14px' }, el('label', {}, 'Minimum size (KB)'), kbIn, chips),
+        CW.drop({ accept: 'application/pdf', icon: '📈', label: 'Choose a PDF', onFiles: f => { file = f[0]; btn.disabled = false; msg.replaceChildren(el('p', {}, '📄 ' + file.name + ' – ' + size(file.size))); } }), el('div', { class: 'btns' }, btn), msg);
+    },
   };
   // ---- Compress PDF to a target size ----
   T['compress-pdf'] = function (box) {
