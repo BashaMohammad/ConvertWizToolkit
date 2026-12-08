@@ -292,7 +292,7 @@
       out.replaceChildren(...kids);
       if (touched) try { history.replaceState(null, '', shareUrl()); } catch (e) {}
       const ex = [];
-      if (r.ins && r.ins.length) ex.push(el('div', { class: 'insights' }, el('h3', {}, '💡 What this means for you'), el('ul', {}, r.ins.map(t => el('li', {}, t)))));
+      if (r.ins && r.ins.length) ex.push(el('div', { class: 'insights' }, el('h2', {}, '💡 What this means for you'), el('ul', {}, r.ins.map(t => el('li', {}, t)))));
       if (r.charts) r.charts.forEach(c => { try { if (c.x.length > 1) ex.push(chart(c)); } catch (e) {} });
       extra.replaceChildren(...ex);
       tbl.replaceChildren(...(r.table ? [el('h3', {}, r.table.title), el('div', { class: 'scroll' }, el('table', { class: 'sched' }, el('thead', {}, el('tr', {}, r.table.head.map(h => el('th', {}, h)))), el('tbody', {}, r.table.rows.map(rw => el('tr', {}, rw.map(c => el('td', {}, c)))))))] : []));

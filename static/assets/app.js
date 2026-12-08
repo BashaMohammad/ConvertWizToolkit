@@ -24,7 +24,8 @@
   function download(blob, name) {
     const a = el('a', { href: URL.createObjectURL(blob), download: name });
     D.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    track('download', { tool: tool() }); askResult();
+    const ext = (String(name).split('.').pop() || '').toLowerCase();
+    track('file_download', { tool: tool(), file_extension: ext, method: 'save' }); resultUsed(); askResult();
   }
   // PWA install: keep the browser's prompt and offer it from a small button (footer + after a download)
   let installEvt = null;
@@ -55,11 +56,15 @@
   }
   let tt;
   function toast(msg) { let t = $('.toast'); if (!t) { t = el('div', { class: 'toast' }); D.body.append(t); } t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
-  async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied ✓'); } catch (e) { toast('Copy failed'); } }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied ✓'); resultUsed(); } catch (e) { toast('Copy failed'); } }
   function tool() { return D.body.dataset.tool || ''; }
   let used = false;
   function track(name, params) { try { W.gtag && W.gtag('event', name, params || {}); } catch (e) {} }
-  function markUsed() { if (!used && tool()) { used = true; track('tool_use', { tool: tool() }); } }
+  function markUsed() { if (!used && tool()) { used = true; track('tool_use', { tool: tool() }); watchResult(); } }
+  // tool_used: the tool produced a result after the visitor interacted (first change inside the tool area, a copy or a download) – once per page
+  let resulted = false, mo;
+  function resultUsed() { if (resulted || !tool()) return; resulted = true; if (mo) mo.disconnect(); track('tool_used', { tool: tool() }); }
+  function watchResult() { const box = D.getElementById('tool'); if (!box || resulted || !W.MutationObserver) return; let t; const R = '.res,.ok,.kv,.stats,.big,.btns,img,canvas'; const inR = n => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest(R) && !e.closest('.bad')); }; const has = n => n && n.nodeType === 1 && !n.closest('.bad') && (n.matches(R) || !!n.querySelector(R)); mo = new MutationObserver(ms => { if (ms.some(m => inR(m.target) || [...m.addedNodes].some(has))) { clearTimeout(t); t = setTimeout(resultUsed, 400); } }); mo.observe(box, { childList: true, subtree: true, characterData: true }); }
   // generic file drop zone
   function drop(opts) {
     const inp = el('input', { type: 'file', accept: opts.accept || '*/*', multiple: !!opts.multiple, hidden: true });
@@ -81,7 +86,7 @@
   }
   const canShareFile = (blob, name) => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([blob], name, { type: blob.type })] })); } catch (e) { return false; } };
   async function shareFile(blob, name) {
-    try { await navigator.share({ files: [new File([blob], name, { type: blob.type })], title: name }); track('share', { tool: tool(), method: 'file' }); } catch (e) { if (!e || e.name !== 'AbortError') download(blob, name); }
+    try { await navigator.share({ files: [new File([blob], name, { type: blob.type })], title: name }); track('share', { tool: tool(), method: 'file' }); track('file_download', { tool: tool(), file_extension: (String(name).split('.').pop() || '').toLowerCase(), method: 'share' }); resultUsed(); } catch (e) { if (!e || e.name !== 'AbortError') download(blob, name); }
   }
   W.CW = { el, $, fmt, rs, size, download, loadScript, toast, copy, store, drop, track, markUsed, wa, shareText, canShareFile, shareFile, tools: {} };
 

@@ -1,7 +1,7 @@
 /* Web & developer tools engine */
 (function () {
   const { el, copy, download, fmt } = CW;
-  const fld = (label, inp, hint) => el('div', { class: 'fld' }, el('label', {}, label), inp, hint ? el('div', { class: 'hint' }, hint) : '');
+  const fld = (label, inp, hint) => { const c = inp && inp.matches && (inp.matches('input,select,textarea') ? inp : inp.querySelector('input,select,textarea')); if (c && !c.getAttribute('aria-label') && typeof label === 'string') c.setAttribute('aria-label', label.replace(/[:\s]+$/, '')); return el('div', { class: 'fld' }, el('label', {}, label), inp, hint ? el('div', { class: 'hint' }, hint) : ''); };
   const inp = (ph, v, t) => el('input', { type: t || 'text', placeholder: ph || '', value: v || '' });
   const T = {
     async 'qr-code-generator'(box) {

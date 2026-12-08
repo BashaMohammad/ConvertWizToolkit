@@ -72,7 +72,7 @@
   // KB limits: max uses 1 KB = 1000 bytes and min uses 1 KB = 1024 bytes, so the file passes portals that count either way.
   const KBMAX = kb => kb * 1000, KBMIN = kb => kb * 1024;
   const seg = (items, val, on) => { const s = el('div', { class: 'seg' }); const b = items.map(([v, l]) => el('button', { type: 'button', class: v === val ? 'on' : '', onclick: () => { b.forEach(x => x.classList.toggle('on', x === bb[v])); on(v); } }, l)); const bb = Object.fromEntries(items.map(([v], i) => [v, b[i]])); s.append(...b); return s; };
-  const fld = (label, inp, hint) => el('div', { class: 'fld' }, el('label', {}, label), inp, hint ? el('div', { class: 'hint' }, hint) : '');
+  const fld = (label, inp, hint) => { const c = inp && inp.matches && (inp.matches('input,select,textarea') ? inp : inp.querySelector('input,select,textarea')); if (c && !c.getAttribute('aria-label') && typeof label === 'string') c.setAttribute('aria-label', label.replace(/[:\s]+$/, '')); return el('div', { class: 'fld' }, el('label', {}, label), inp, hint ? el('div', { class: 'hint' }, hint) : ''); };
 
   const PRESETS = [
     ['photo', 'Exam photo – 200×230 px, 20–50 KB', 200, 230, 20, 50],

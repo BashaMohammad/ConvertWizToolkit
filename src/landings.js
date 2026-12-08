@@ -8,7 +8,8 @@ const fmt = (n, d) => !isFinite(n) ? '—' : d != null ? new Intl.NumberFormat('
 const rs = n => '₹' + fmt(Math.round(n));
 const lakh = n => n >= 1e7 ? fmt(n / 1e7, 2) + ' crore' : fmt(n / 1e5, 2) + ' lakh';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const table = (head, rows, cls = 'sched') => `<div class="scroll full"><table class="${cls}"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+// an empty first heading means the first column labels each row: mark those cells as row headers (screen readers, td-has-header)
+const table = (head, rows, cls = 'sched') => { const rh = head[0] === ''; return `<div class="scroll full"><table class="${cls}"><thead><tr>${head.map((h, i) => rh && i === 0 ? '<td></td>' : `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => rh && i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; };
 
 function loadCalc() {
   const CW = { el: () => ({}), fmt, rs, tools: {} };
