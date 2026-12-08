@@ -168,7 +168,7 @@ ${e.decl ? `<h2>Text for the hand-written declaration</h2><p class="note" style=
 // ---------- category pages ----------
 for (const [k, c] of Object.entries(CATS)) {
   const list = TOOLS.filter(t => t.c === k), url = '/' + c.slug;
-  const ld = [crumb([['Home', '/'], [c.name, url]]), { '@type': 'CollectionPage', name: c.name, url: SITE + url, hasPart: list.map(t => ({ '@type': 'WebApplication', name: t.n, url: SITE + '/' + t.s })) }];
+  const ld = [crumb([['Home', '/'], [c.name, url]]), { '@type': 'CollectionPage', name: c.name, url: SITE + url, hasPart: list.map(t => ({ '@type': 'WebApplication', name: t.n, url: SITE + '/' + t.s, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } })) }];
   write(c.slug + '.html', head({ title: `${c.name} – ${list.length} Free Online Tools | ConvertWiz`, desc: c.d, url, ld }) + shell('', `<div class="crumb"><a href="/">Home</a></div><h1>${c.e} ${c.name}</h1><p class="lead">${esc(c.d)}</p>${k === 'image' ? examLinks() : ''}<div class="grid">${list.map(card).join('')}</div>
 <h2>Other categories</h2><div class="chips" style="justify-content:flex-start">${Object.values(CATS).filter(x => x !== c).map(x => `<a class="chip" href="/${x.slug}">${x.e} ${x.name}</a>`).join('')}</div>`) + '</body></html>');
 }

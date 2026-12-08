@@ -72,7 +72,7 @@
     // Increase PDF size: forms that reject files below a minimum. Adds an unused padding object; pages, text and quality are not changed.
     'increase-pdf-size'(box) {
       let file; const msg = el('div'), btn = el('button', { class: 'btn', disabled: true }, '📈 Increase size');
-      const kbIn = el('input', { type: 'number', min: 1, value: (window.CW_PRE || {}).kb || 100, inputmode: 'numeric' });
+      const kbIn = el('input', { type: 'number', min: 1, value: (window.CW_PRE || {}).kb || 100, inputmode: 'numeric', 'aria-label': 'Target size in KB' });
       const chips = el('div', { class: 'chips', style: 'justify-content:flex-start;margin:6px 0 0' }, [50, 100, 200, 300, 500, 1000].map(k => el('button', { type: 'button', class: 'chip', onclick: () => { kbIn.value = k; } }, k >= 1000 ? k / 1000 + ' MB' : k + ' KB')));
       btn.onclick = async () => { msg.replaceChildren(); busy(btn, true, 'Working…');
         try { const { PDFDocument } = await LIB(), src = await file.arrayBuffer(), want = Math.round(+kbIn.value * 1024) + 512;
@@ -91,7 +91,7 @@
   // ---- Compress PDF to a target size ----
   T['compress-pdf'] = function (box) {
     let file; const st = { kb: (window.CW_PRE || {}).kb || 200, gray: false };
-    const kbIn = el('input', { type: 'number', min: 20, value: st.kb, inputmode: 'numeric' });
+    const kbIn = el('input', { type: 'number', min: 20, value: st.kb, inputmode: 'numeric', 'aria-label': 'Target size in KB' });
     const chips = el('div', { class: 'chips', style: 'justify-content:flex-start;margin:6px 0 0' }, [100, 200, 300, 500, 1000, 2000].map(k => el('button', { type: 'button', class: 'chip', onclick: () => { kbIn.value = k; } }, k >= 1000 ? k / 1000 + ' MB' : k + ' KB')));
     const gray = el('input', { type: 'checkbox' });
     const btn = el('button', { class: 'btn', disabled: true }, '🗜️ Compress PDF'), info = el('div'), msg = el('div');
