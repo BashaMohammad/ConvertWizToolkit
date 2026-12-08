@@ -1,6 +1,7 @@
 // Exam-specific photo & signature pages.
 // RULE: every value here must come from the exam body's own latest notification/bulletin (link in `src`).
 // When a new notification is published, update the values, `notice`, `src` and `checked`.
+// Optional t: page title when the default one would run over 60 characters.
 // Upload item fields: id, n (name), w/h (output px), min/max (KB), keep (fit inside w×h without cropping),
 // dpi (write DPI into the JPG), spec (what the notice says, shown in the table), live (captured live – no file).
 const CHECKED = '7 November 2026';
@@ -31,6 +32,30 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG/JPG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
     ],
     rules: ['Do not wear a cap, mask or glasses/spectacles while capturing the live photo.', 'Your appearance on exam day should match the live photo.', 'Blurred or miniature signatures are rejected.'] },
+  { s: 'ssc-gd-photo-signature-size', n: 'SSC GD', full: 'SSC Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination', body: 'Staff Selection Commission', year: '2026',
+    notice: 'Notice of Constable (GD) in CAPFs, SSF and Rifleman (GD) in Assam Rifles Examination, 2026 (dated 01.12.2025), paras 8.4–8.7',
+    src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf',
+    items: [
+      { id: 'photo', n: 'Photograph', live: true, spec: 'Captured live while you fill the online application (real-time photo). No photo file is uploaded.' },
+      { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
+    ],
+    rules: ['For the live photo use good light and a plain background, keep the camera at eye level and face it directly.', 'Do not wear a cap, mask or glasses/spectacles while capturing the photo.', 'Never capture a photo of an existing printed or digital photograph.', 'Blurred or miniature signatures are rejected.'] },
+  { s: 'ssc-mts-photo-signature-size', n: 'SSC MTS', full: 'SSC Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination', body: 'Staff Selection Commission', year: '2025',
+    notice: 'Notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (dated 26.06.2025), the latest MTS notice published',
+    src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf',
+    items: [
+      { id: 'photo', n: 'Photograph', live: true, spec: 'Captured live through the application module. You do not need a pre-existing photo – using one gets the application rejected.' },
+      { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG/JPG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
+    ],
+    rules: ['Use good light and a plain background for the live photo, camera at eye level.', 'Do not wear a cap, mask, glasses or earphones while capturing the photo.', 'Blurred or miniature signatures are rejected.'] },
+  { s: 'ssc-selection-post-photo-signature-size', n: 'SSC Selection Post', t: 'SSC Selection Post Photo & Signature Size 2026 + Resizer', full: 'SSC Selection Posts Phase-XIV/2026', body: 'Staff Selection Commission', year: 'Phase XIV 2026',
+    notice: 'Advertisement No. Phase-XIV/2026/Selection Posts (uploaded 13 April 2026), paras 11.6–11.10',
+    src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2026_phase_xiv.pdf',
+    items: [
+      { id: 'photo', n: 'Photograph', live: true, spec: 'Captured live while you fill the application form. No photo file is uploaded.' },
+      { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG/JPG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
+    ],
+    rules: ['For the live photo: good light, plain background, camera at eye level, face centred and fully in the frame.', 'Do not wear a cap, mask or glasses; never capture a photo of an existing photograph.', 'Blurred or miniature signatures are rejected.'] },
   { s: 'upsc-photo-signature-size', n: 'UPSC', full: 'UPSC exams (Civil Services, IFoS, NDA, CDS, CAPF, ESE and more)', body: 'Union Public Service Commission', year: '2026',
     notice: 'UPSC “Instructions for uploading the photo & signature” (online application portal), referenced in Examination Notice No. 05/2026-CSE dated 04.02.2026',
     src: 'https://upsconline.nic.in/ngrp/assets/PDF/instruction-photo-signature-upload-upsc.pdf',
@@ -114,6 +139,14 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 350, h: 200, min: 30, max: 49, dpi: 100, spec: 'JPG/JPEG, 30–49 KB, minimum 140 × 60 px, scanned at 100 DPI or more, in running handwriting (not BLOCK/CAPITAL letters). Our preset outputs 350 × 200 px.' },
     ],
     rules: ['Signatures must be identical on all documents at every stage.', 'Non-white background, non-black ink or block letters lead to rejection.'] },
+  { s: 'india-post-gds-photo-signature-size', n: 'India Post GDS', t: 'India Post GDS Photo & Signature Size 2026 + Free Resizer', full: 'India Post Gramin Dak Sevak (GDS) Online Engagement', body: 'Department of Posts', year: '2026',
+    notice: 'GDS Online Engagement Notification, Schedule-II, July 2026 – Annexure-II, Instructions for applicants',
+    src: 'https://indiapost.gov.in/gdsonlineengagement/pdf/Annexure-II.pdf',
+    items: [
+      { id: 'photo', n: 'Photograph', w: 320, h: 400, min: 30, max: 100, dpi: 150, spec: 'JPG/JPEG, 30–100 KB, recommended 320 × 400 px (4:5), 72–150 DPI, plain white or light background, face 70–80% of the image. Our preset outputs 320 × 400 px at 150 DPI.' },
+      { id: 'sign', n: 'Signature', w: 300, h: 120, min: 20, max: 100, dpi: 150, spec: 'JPG/JPEG, 20–100 KB, recommended 300 × 120 px (5:2), 72–150 DPI, black or blue pen on plain white paper. Our preset outputs 300 × 120 px at 150 DPI.' },
+    ],
+    rules: ['Use a recent photo – avoid scanned photos and selfies; no shadows or red-eye.', 'The signature should fill 70–80% of the image with no borders or extra marks; typed or digital signatures are not accepted.'] },
 ];
 
 module.exports = { EXAMS, CHECKED };

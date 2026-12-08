@@ -130,7 +130,7 @@ function examLinks() { return `<div class="note" style="margin:0 0 16px"><b>Exac
 const examTool = bySlug['exam-photo-resizer'];
 for (const e of EXAMS) {
   const url = '/' + e.s, files = e.items.filter(i => !i.live);
-  const title = `${e.n} Photo & Signature Size ${e.year} (Official) + Free Resizer`;
+  const title = e.t || `${e.n} Photo & Signature Size ${e.year} (Official) + Free Resizer`;
   const desc = `${e.n} ${e.year} photo & signature size (official notice): ${e.items.map(i => i.live ? (/live/i.test(i.n) ? 'live photo capture' : i.n.toLowerCase() + ' captured live') : `${i.n.toLowerCase()} ${i.min}–${i.max} KB`).join(', ')}.`;
   // keep the official sizes; add the tagline only when the description still fits in about 160 characters
   const descFull = desc.length <= 110 ? desc + ' Resize yours to fit in seconds, free and private.' : desc;
