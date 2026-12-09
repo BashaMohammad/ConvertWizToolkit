@@ -53,7 +53,7 @@ const TOOLS = [
     d: 'Reduce photo file size without visible quality loss. Pick a quality or any size limit. JPG, PNG, WebP and iPhone HEIC – free, and nothing is uploaded.',
     i: 'Shrink photos for email, WhatsApp, websites and online forms. Set a quality level or type a target size in KB, and ConvertWiz finds the best quality that fits.',
     st: ['Add your images.', 'Choose quality or enter a target size in KB.', 'Compare sizes and download.'],
-    f: [PRIV, ['How do I compress an image to under 50 KB?', 'Enter 50 in the target size box. The tool finds the highest quality that stays under 50 KB and scales the image down only if needed.'], ['Does compression reduce resolution?', 'Only if the target size cannot be reached by lowering the quality alone. In that case, the image is scaled down gradually.']] },
+    f: [PRIV, ['How do I compress an image to under 50 KB?', 'Enter 50 in the target size box, or open the Compress Image to 50 KB page, where 50 KB is already set. The tool finds the highest quality that stays under 50 KB and scales the image down only if needed. For 20 KB, 100 KB and other limits, use the size links above the tool.'], ['Does compression reduce resolution?', 'Only if the target size cannot be reached by lowering the quality alone. In that case, the image is scaled down gradually.']] },
   { s: 'image-resizer', n: 'Image Resizer', c: 'image', e: '📐', g: 'image', pop: 1,
     t: 'Image Resizer – Resize Photos in Pixels or Percent Online | ConvertWiz',
     d: 'Resize images to any width and height in pixels or by percentage. Keep the aspect ratio, resize in batches and download instantly. Free and private.',

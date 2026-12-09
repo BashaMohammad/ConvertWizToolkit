@@ -86,6 +86,7 @@ module.exports = function landings(EXAMS) {
       body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>`,
       faq: [[`How do I reduce PDF size to ${K}?`, `Choose your PDF above – the ${K} target is already set – and tap Compress PDF. The tool tries a lossless clean-up first and re-saves pages as images only if needed, so you get the sharpest file under ${K}. No upload and no watermark.`],
         [`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
+        ...(kb <= 500 ? [[`The form says “less than ${K}” – will the file pass?`, `Yes. The tool keeps the file below ${fmt(kb * 1000)} bytes (for example ${kb - 1} KB or less), so it passes portals that say “up to ${K}”, “below ${K}” or “less than ${K}”, whether they count 1 KB as 1,000 or 1,024 bytes.`]] : []),
         [`Will the text stay readable at ${K}?`, kb <= 100 ? `For one or two scanned pages, yes – especially with black & white. Long documents may not fit in ${K}; upload only the pages you need.` : `Usually yes. If the lossless clean-up is enough, the text even stays selectable.`]],
       rel: PKBS.filter(x => x !== kb).map(x => [`/compress-pdf-to-${kbS(x)}`, kbL(x)]) });
   }
@@ -270,7 +271,7 @@ module.exports = function landings(EXAMS) {
   for (const g of cgs) {
     const near = cgs.filter(x => Math.abs(x - g) <= 0.55 && x !== g);
     P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g }, top: Math.round(g * 10) % 5 === 0,
-      title: `${g.toFixed(1)} CGPA in Percentage: CBSE ${fmt(9.5 * g, 2)}%, VTU & Anna Univ`,
+      title: `${g.toFixed(1)} CGPA in Percentage: ${fmt(9.5 * g, 2)}% (CBSE Class 10), VTU & Anna`,
       desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE. VTU and Anna University use other formulas – see each value, a nearby-CGPA table and a converter.`,
       h1: `${g.toFixed(1)} CGPA to Percentage`, nav: g.toFixed(1),
       lead: `${g.toFixed(1)} CGPA converted with each board's or university's own published formula. Pick yours in the converter below.`,

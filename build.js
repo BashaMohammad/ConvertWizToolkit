@@ -78,6 +78,11 @@ const nearChips = l => { const F = FAMLIST[l.fam], me = F.indexOf('/' + l.s), po
   if (l.rel.length <= 10) return chipRow(l.rel);
   const show = [...l.rel].sort((a, b) => Math.abs(pos(a[0]) - me) - Math.abs(pos(b[0]) - me)).slice(0, 8).sort((a, b) => pos(a[0]) - pos(b[0]));
   return chipSet(show, l.rel); };
+// "Need an exact size?" links above the tool on base pages that have size presets (SEO 9 Dec 2026):
+// Google showed /image-compressor for "compress image to 50kb" and /compress-pdf for "compress pdf to 100kb";
+// a short, crawlable row near the top points both visitors and Google to the page with that size preset.
+const sizePicks = slug => { const ls = LANDINGS.filter(l => l.tool === slug && (l.fam === 'kb' || l.fam === 'pdfkb') && l.top);
+  return ls.length ? `<p class="size-picks"><span class="muted">Need an exact size?</span> ${ls.map(l => `<a class="chip" href="/${l.s}">${esc(l.nav)}</a>`).join(' ')}</p>\n` : ''; };
 // ---------- tool pages ----------
 for (const t of TOOLS) {
   const cat = CATS[t.c], url = '/' + t.s;
@@ -86,7 +91,7 @@ for (const t of TOOLS) {
     crumb([['Home', '/'], [cat.name, '/' + cat.slug], [t.n, url]]), faqLd(t.f)];
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/${cat.slug}">${cat.name}</a></div>
 <div class="tool-head"><span class="tool-ico" data-c="${t.c}">${t.e}</span><div class="th-txt"><h1>${esc(t.n)}</h1><p class="lead">${esc(t.i)}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(t.n + ' – free on ConvertWiz: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a><button class="ibtn star" id="favBtn" aria-label="Favourite">☆</button></div></div>${t.s === 'exam-photo-resizer' ? examLinks() : ''}
-<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
+${sizePicks(t.s)}<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
 <h2>How to use the ${esc(t.n)}</h2><ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
 <h2>Frequently asked questions</h2>${t.f.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 ${popular(t.s)}<h2>Related tools</h2><div class="grid">${rel.map(card).join('')}</div>${t.g === 'calc' ? embedBox(t) : ''}`;
