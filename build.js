@@ -2,6 +2,8 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { CATS, TOOLS } = require('./src/registry');
 const { EXAMS, CHECKED } = require('./src/exams');
+// latest per-exam check date, for the hub page
+const LAST_CHECKED = EXAMS.map(e => e.checked || CHECKED).sort((a, b) => new Date(b) - new Date(a))[0];
 const LANDINGS = require('./src/landings')(EXAMS);
 const GUIDES = require('./src/guides');
 const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
@@ -23,6 +25,13 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 // copy static and fingerprint assets
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(__dirname, 'static'), OUT, { recursive: true });
+// Reserve each tool's space before its script fills the box, so the text below does not jump (CLS).
+// Heights were measured after load at 390 px and 1280 px (floor = 95%); re-measure when a tool's layout changes a lot.
+{
+  const H = require('./src/toolbox-heights.json'), sel = t => `body:not(.embed) .toolbox[data-tool="${t}"]`;
+  const rules = (i, q) => `@media ${q}{${Object.entries(H).map(([t, h]) => `${sel(t)}{min-height:${Math.max(220, h[i])}px}`).join('')}}`;
+  fs.appendFileSync(path.join(OUT, 'assets', 'app.css'), '\n' + rules(0, '(max-width:420px)') + rules(1, '(min-width:421px)') + '\n');
+}
 const V = {};
 for (const f of fs.readdirSync(path.join(OUT, 'assets'))) V[f] = crypto.createHash('md5').update(fs.readFileSync(path.join(OUT, 'assets', f))).digest('hex').slice(0, 8);
 const A = f => `/assets/${f}?v=${V[f]}`;
@@ -65,7 +74,8 @@ ${Object.values(CATS).slice(0, 3).map(c => `<div><b>${c.name}</b>${TOOLS.filter(
 <script src="${A('app.js')}" defer></script>`;
 }
 const card = t => `<a class="tc" data-c="${t.c}" href="/${t.s}" data-k="${esc((t.n + ' ' + t.d).toLowerCase())}"><span class="em">${t.e}</span><span><b>${esc(t.n)}${t.india ? '<span class="badge">India</span>' : ''}</b><small>${esc(t.sd || t.i.split('. ')[0].replace(/\.$/, '') + '.')}</small></span></a>`;
-const crumb = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
+// Google's Rich Results test labels a list without its own name "Unnamed item", so the list carries the trail as its name.
+const crumb = items => ({ '@type': 'BreadcrumbList', name: items.map(([n]) => n).join(' › '), itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const faqLd = f => ({ '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
 const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches', size: 'Photo size in KB' };
@@ -141,7 +151,7 @@ for (const e of EXAMS) {
   const descFull = desc.length <= 110 ? desc + ' Resize yours to fit in seconds, free and private.' : desc;
   const faq = [
     ...e.items.map(i => [`What is the ${e.n} ${i.n.toLowerCase()} size?`, `${i.spec} (Source: ${e.notice}.)`]),
-    [`Is this the latest ${e.n} requirement?`, `These values were checked against the official document on ${CHECKED}: ${e.notice}. Requirements can change with each notification, so always compare with the notice you are applying under.`],
+    [`Is this the latest ${e.n} requirement?`, `These values were checked against the official document on ${e.checked || CHECKED}: ${e.notice}. Requirements can change with each notification, so always compare with the notice you are applying under.`],
     [`Are my photos uploaded to ConvertWiz?`, `No. Resizing happens inside your browser, so your photo and signature never leave your phone or computer.`]];
   const ld = [crumb([['Home', '/'], ['Exam photo sizes', '/exam-photo-size'], [e.n, url]]), faqLd(faq),
     { '@type': 'WebApplication', name: `${e.n} Photo & Signature Resizer`, url: SITE + url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } }];
@@ -149,7 +159,7 @@ for (const e of EXAMS) {
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/exam-photo-size">Exam photo sizes</a></div>
 <div class="tool-head"><div><h1>${esc(e.n)} Photo & Signature Size ${esc(e.year)}</h1><p class="lead">Official upload requirements for ${esc(e.full)}, set by the ${esc(e.body)}. ${files.length ? 'Choose a document below and get a file that meets the limits.' : ''}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(e.n + ' photo & signature size ' + e.year + ' + free resizer: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a></div></div>
 <section class="card"><h2 style="margin-top:0">Official requirements</h2>${table}
-<p class="src">Source: <a href="${esc(e.src)}" rel="nofollow noopener" target="_blank">${esc(e.notice)}</a> · Last checked: ${CHECKED}</p></section>
+<p class="src">Source: <a href="${esc(e.src)}" rel="nofollow noopener" target="_blank">${esc(e.notice)}</a> · Last checked: ${e.checked || CHECKED}</p></section>
 ${files.length ? `<section class="card toolbox" id="tool" data-tool="exam-photo-resizer" data-engine="image" style="margin-top:16px"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>` : ''}
 ${e.decl ? `<h2>Text for the hand-written declaration</h2><p class="note" style="font-size:15px">“${esc(e.decl)}”</p><p class="muted small">Write it in English, in your own handwriting, in black ink on white paper – not in capital letters.</p>` : ''}
 <h2>Important rules</h2><ul>${e.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
@@ -165,7 +175,7 @@ ${e.decl ? `<h2>Text for the hand-written declaration</h2><p class="note" style=
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/image-tools">Image Tools</a></div><h1>🎓 Exam Photo & Signature Sizes (${CHECKED.split(' ').pop()})</h1>
 <p class="lead">Photo, signature, thumb impression and declaration sizes for India's major exams, taken from each exam's latest official notification. Open your exam to resize your files to fit.</p>
 <div class="scroll"><table class="sched"><thead><tr><th>Exam</th><th>Uploads (file size)</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="src">All values checked against the official documents on ${CHECKED}. Each exam page links to its source.</p>
+<p class="src">All values checked against the official documents (${CHECKED} – ${LAST_CHECKED}). Each exam page links to its source and shows its own last-checked date.</p>
 <h2>Exam not listed?</h2><p>Use the <a href="/exam-photo-resizer">Exam Photo & Signature Resizer</a> and type the width, height and KB limits from your notification.</p>`;
   write('exam-photo-size.html', head({ title: `Exam Photo & Signature Size ${CHECKED.split(' ').pop()} – SSC, UPSC, NEET, JEE, IBPS, SBI, RRB | ConvertWiz`, desc: 'Official photo and signature sizes for SSC, UPSC, JEE Main, NEET, CUET, UGC NET, CTET, IBPS, SBI and RRB, from the latest notifications, with a free resizer for each.', url, ld: [crumb([['Home', '/'], ['Exam photo sizes', url]])] }) + shell('', main) + '</body></html>');
 }
@@ -223,11 +233,12 @@ write('blog.html', head({ title: 'Guides – Images, PDFs, Forms & Money | Conve
 
 // ---------- info pages ----------
 const page = (slug, title, desc, body, noindex) => write(slug + '.html', head({ title: title + ' | ConvertWiz', desc, url: '/' + slug, noindex }) + shell('', `<div class="crumb"><a href="/">Home</a></div><article class="prose"><h1>${title}</h1>${body}</article>`) + '</body></html>');
-page('about', 'About ConvertWiz', 'ConvertWiz offers free, private online tools for images, PDFs, finance and unit conversion, built for India.', `
-<p>ConvertWiz is a free collection of ${TOOLS.length} online tools that solve everyday problems in seconds: resizing a photo for an exam form, merging PDFs, checking GST or EMI, converting land units and much more.</p>
-<h2>Why ConvertWiz?</h2><ul><li><b>Private:</b> files are processed inside your browser and never uploaded.</li><li><b>Fast:</b> pages are lightweight and work well on mobile data.</li><li><b>Made for India:</b> GST 2.0 rates, FY 2026-27 income tax, Indian land units, UPI QR codes and exam photo presets.</li><li><b>Free:</b> no sign-up and no watermarks. The site is supported by advertising.</li></ul>
-<h2>Accuracy</h2><p>We check tax rates and formulas against official and reputable sources and update them when the rules change. Calculators provide estimates, so please confirm important figures with a qualified professional.</p>
-<p>Questions or ideas for new tools? <a href="/contact">Contact us</a>.</p>`);
+page('about', 'About ConvertWiz', 'Who runs ConvertWiz, why it exists and how it keeps your files private: free image, PDF, exam-photo and money tools made for India.', `
+<p>ConvertWiz is a free collection of ${TOOLS.length} online tools that solve everyday problems in seconds: resizing a photo for an exam form, compressing a PDF to a KB limit, working out in-hand salary or EMI, converting units and much more.</p>
+<h2>Who runs ConvertWiz</h2><p>ConvertWiz is built and maintained by the ConvertWiz team in India. It exists because government, exam and job forms keep asking for files of an exact size – "photo 20–50 KB", "PDF under 300 KB" – and most online tools either upload your documents to a server, add watermarks or ask you to sign up. ConvertWiz does the job on your own phone or computer, for free.</p>
+<h2>Your files stay on your device</h2><ul><li><b>Private:</b> images, PDFs and text are processed inside your browser and are never uploaded to our servers – we cannot see them.</li><li><b>Fast:</b> pages are lightweight and work well on mobile data; many tools also work offline after your first visit.</li><li><b>Made for India:</b> official exam photo and signature sizes, FY 2026-27 income tax, labour-code salary rules, Indian loan rates and land units.</li><li><b>Free:</b> no sign-up and no watermarks. The site is supported by advertising.</li></ul>
+<h2>How we keep the numbers right</h2><p>Exam sizes come only from the official notification or bulletin, and each exam page links to it with the date it was last checked. Tax, PF and gratuity rules are checked against government sources and updated when the rules change. Calculators give estimates, so please confirm important figures with a qualified professional. See our <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.</p>
+<h2>Contact</h2><p>Found a mistake, or need a tool we don't have yet? Email <a href="mailto:support@convertwiz.in">support@convertwiz.in</a> or use the <a href="/contact">contact page</a>.</p>`);
 page('contact', 'Contact Us', 'Contact the ConvertWiz team for feedback, bug reports or tool requests.', `<p>We'd love to hear from you, whether it's a bug, a tool you'd like us to build or a business enquiry.</p><p>📧 Email: <a href="mailto:support@convertwiz.in">support@convertwiz.in</a></p><p>We usually reply within 2 working days.</p>`);
 page('pro', 'ConvertWiz Pro (coming soon)', 'ConvertWiz Pro: an ad-free experience, bigger batches and advanced document tools. Join the waitlist.', `
 <div class="pro"><h2 style="margin-top:0">✨ ConvertWiz Pro is coming</h2><p>Everything on ConvertWiz stays free. Pro will add extras for people who use our tools every day.</p></div>
@@ -237,7 +248,7 @@ page('privacy', 'Privacy Policy', 'How ConvertWiz handles your data: files are p
 <p><i>Last updated: ${TODAY}</i></p>
 <h2>Files and text you use with our tools</h2><p>Our tools run inside your web browser. Images, PDFs and text you process are <b>not uploaded</b> to our servers, and we cannot see them. The currency converter requests exchange rates from a third-party rate service, and no personal data is sent with that request.</p>
 <h2>Information stored on your device</h2><p>We store small preferences in your browser's local storage, such as dark mode, favourite tools and recently used tools. You can clear these at any time from your browser settings.</p>
-<h2>Analytics</h2><p>We use Google Analytics and Vercel Web Analytics to understand which tools are popular and how the site performs. These services collect anonymised usage data such as pages visited, device type and approximate location. Vercel Web Analytics does not use cookies.</p>
+<h2>Analytics</h2><p>We use Google Analytics to understand which tools are popular and how the site performs. It collects anonymised usage data such as pages visited, device type and approximate location.</p>
 <h2>Advertising</h2><p>We use Google AdSense to show ads. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can opt out of personalised advertising at <a href="https://adssettings.google.com" rel="nofollow">Google Ads Settings</a>. Learn more about <a href="https://policies.google.com/technologies/ads" rel="nofollow">how Google uses data</a>.</p>
 <h2>Children</h2><p>ConvertWiz is not directed at children under 13, and we do not knowingly collect their personal information.</p>
 <h2>Contact</h2><p>Questions about this policy: <a href="mailto:support@convertwiz.in">support@convertwiz.in</a></p>`);
@@ -252,6 +263,11 @@ write('404.html', head({ title: 'Page not found | ConvertWiz', desc: 'Page not f
 
 // ---------- machine files ----------
 const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/pro', '0.4'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
+// llms.txt: a short plain-text map of the site for AI assistants (https://llmstxt.org)
+write('llms.txt', `# ConvertWiz\n\n> Free, private online tools made for India: compress images and PDFs to an exact KB size, resize photos and signatures for exam forms (SSC, UPSC, NEET, JEE, IBPS, SBI, RRB), and calculate in-hand salary, EMI, GST and income tax. Files are processed in the browser and never uploaded. No sign-up.\n\n` +
+  Object.entries(CATS).map(([k, c]) => `## ${c.name}\n\n` + TOOLS.filter(t => t.c === k).map(t => `- [${t.n}](${SITE}/${t.s}): ${t.d}`).join('\n')).join('\n\n') +
+  `\n\n## Exam photo and signature sizes\n\n- [All exams](${SITE}/exam-photo-size): official sizes for every exam, with links to each notification\n` + EXAMS.map(e => `- [${e.n}](${SITE}/${e.s})`).join('\n') +
+  `\n\n## About\n\n- [About ConvertWiz](${SITE}/about)\n- [Guides](${SITE}/blog)\n- [Privacy policy](${SITE}/privacy)\n- Contact: support@convertwiz.in\n`);
 write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` : `User-agent: *\nDisallow: /\n`);
 // Cloudflare Pages reads _redirects and _headers; generate them from vercel.json so both hosts behave the same.
 {

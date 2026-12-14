@@ -12,6 +12,11 @@
       "permanent": true
     },
     {
+      "source": "/faq.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
       "source": "/faq",
       "destination": "/about",
       "permanent": true

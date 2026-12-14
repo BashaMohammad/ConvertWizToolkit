@@ -32,7 +32,7 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG/JPG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
     ],
     rules: ['Do not wear a cap, mask or glasses/spectacles while capturing the live photo.', 'Your appearance on exam day should match the live photo.', 'Blurred or miniature signatures are rejected.'] },
-  { s: 'ssc-gd-photo-signature-size', n: 'SSC GD', full: 'SSC Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination', body: 'Staff Selection Commission', year: '2026',
+  { s: 'ssc-gd-photo-signature-size', checked: '8 December 2026', n: 'SSC GD', full: 'SSC Constable (GD) in CAPFs and SSF, and Rifleman (GD) in Assam Rifles Examination', body: 'Staff Selection Commission', year: '2026',
     notice: 'Notice of Constable (GD) in CAPFs, SSF and Rifleman (GD) in Assam Rifles Examination, 2026 (dated 01.12.2025), paras 8.4–8.7',
     src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CTGD_2026.pdf',
     items: [
@@ -40,7 +40,7 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
     ],
     rules: ['For the live photo use good light and a plain background, keep the camera at eye level and face it directly.', 'Do not wear a cap, mask or glasses/spectacles while capturing the photo.', 'Never capture a photo of an existing printed or digital photograph.', 'Blurred or miniature signatures are rejected.'] },
-  { s: 'ssc-mts-photo-signature-size', n: 'SSC MTS', full: 'SSC Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination', body: 'Staff Selection Commission', year: '2025',
+  { s: 'ssc-mts-photo-signature-size', checked: '8 December 2026', n: 'SSC MTS', full: 'SSC Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination', body: 'Staff Selection Commission', year: '2025',
     notice: 'Notice of Multi-Tasking (Non-Technical) Staff and Havaldar (CBIC & CBN) Examination, 2025 (dated 26.06.2025), the latest MTS notice published',
     src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_adv_mts_2025.pdf',
     items: [
@@ -48,7 +48,7 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 472, h: 157, min: 10, max: 20, spec: 'JPEG/JPG, 10–20 KB, about 6.0 cm (width) × 2.0 cm (height). Our preset outputs 472 × 157 px (6 × 2 cm at 200 DPI).' },
     ],
     rules: ['Use good light and a plain background for the live photo, camera at eye level.', 'Do not wear a cap, mask, glasses or earphones while capturing the photo.', 'Blurred or miniature signatures are rejected.'] },
-  { s: 'ssc-selection-post-photo-signature-size', n: 'SSC Selection Post', t: 'SSC Selection Post Photo & Signature Size 2026 + Resizer', full: 'SSC Selection Posts Phase-XIV/2026', body: 'Staff Selection Commission', year: 'Phase XIV 2026',
+  { s: 'ssc-selection-post-photo-signature-size', checked: '8 December 2026', n: 'SSC Selection Post', t: 'SSC Selection Post Photo & Signature Size 2026 + Resizer', full: 'SSC Selection Posts Phase-XIV/2026', body: 'Staff Selection Commission', year: 'Phase XIV 2026',
     notice: 'Advertisement No. Phase-XIV/2026/Selection Posts (uploaded 13 April 2026), paras 11.6–11.10',
     src: 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_RHQ_2026_phase_xiv.pdf',
     items: [
@@ -139,7 +139,7 @@ const EXAMS = [
       { id: 'sign', n: 'Signature', w: 350, h: 200, min: 30, max: 49, dpi: 100, spec: 'JPG/JPEG, 30–49 KB, minimum 140 × 60 px, scanned at 100 DPI or more, in running handwriting (not BLOCK/CAPITAL letters). Our preset outputs 350 × 200 px.' },
     ],
     rules: ['Signatures must be identical on all documents at every stage.', 'Non-white background, non-black ink or block letters lead to rejection.'] },
-  { s: 'india-post-gds-photo-signature-size', n: 'India Post GDS', t: 'India Post GDS Photo & Signature Size 2026 + Free Resizer', full: 'India Post Gramin Dak Sevak (GDS) Online Engagement', body: 'Department of Posts', year: '2026',
+  { s: 'india-post-gds-photo-signature-size', checked: '8 December 2026', n: 'India Post GDS', t: 'India Post GDS Photo & Signature Size 2026 + Free Resizer', full: 'India Post Gramin Dak Sevak (GDS) Online Engagement', body: 'Department of Posts', year: '2026',
     notice: 'GDS Online Engagement Notification, Schedule-II, July 2026 – Annexure-II, Instructions for applicants',
     src: 'https://indiapost.gov.in/gdsonlineengagement/pdf/Annexure-II.pdf',
     items: [
