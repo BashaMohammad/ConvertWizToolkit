@@ -116,6 +116,15 @@
       ]
     },
     {
+      "source": "/vendor/(.*)\\.wasm",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
         {

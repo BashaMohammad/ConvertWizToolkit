@@ -91,6 +91,27 @@ module.exports = function landings(EXAMS) {
       rel: PKBS.filter(x => x !== kb).map(x => [`/compress-pdf-to-${kbS(x)}`, kbL(x)]) });
   }
 
+  // ---------- A2b. e-Aadhaar PDF password (15 Dec 2026): the Unlock PDF tool with the UIDAI password helper open ----------
+  // Rule from UIDAI's own FAQ "What is the password of e-Aadhaar?" (checked 15 Dec 2026). Never a cracking tool: the visitor types or builds their own password.
+  const UIDAI_PW = 'https://uidai.gov.in/283-faqs/aadhaar-online-services/e-aadhaar/1891-what-is-the-password-of-e-aadhaar.html';
+  P.push({ s: 'aadhaar-pdf-password', fam: 'pdfpw', tool: 'unlock-pdf', pre: { aadhaar: 1 },
+    title: 'Aadhaar PDF Password – Format, Example & Remove It Free',
+    desc: 'e-Aadhaar PDF password = first 4 letters of your name in CAPITALS + year of birth (e.g. SURE1990). Make it here and save an Aadhaar PDF that opens without a password.',
+    h1: 'Aadhaar PDF Password', nav: 'Aadhaar PDF password',
+    lead: 'Type your name and year of birth to get your e-Aadhaar password, then remove it once so the PDF opens directly. Your Aadhaar never leaves your device.',
+    answer: '<b>The e-Aadhaar password is the first 4 letters of your name in CAPITAL letters + your year of birth (YYYY).</b> Example: SURESH KUMAR, born 1990 → <b>SURE1990</b>.',
+    body: `<h2>Aadhaar password examples (UIDAI)</h2>${table(['Name on Aadhaar', 'Year of birth', 'Password', 'Why'], [['SURESH KUMAR', '1990', '<b class="mono">SURE1990</b>', 'First 4 letters + year'], ['SAI KUMAR', '1990', '<b class="mono">SAIK1990</b>', 'The space is skipped'], ['P. KUMAR', '1990', '<b class="mono">P.KU1990</b>', 'The dot counts as a character'], ['RIA', '1990', '<b class="mono">RIA1990</b>', 'Short name – use all letters']])}
+<p class="src">Source: <a href="${UIDAI_PW}" rel="nofollow noopener" target="_blank">UIDAI FAQ – What is the password of e-Aadhaar?</a> · Last checked: 15 December 2026</p>
+<h2>Password still not working?</h2><ul><li>Use <b>capital letters</b> – sure1990 will not open the file, SURE1990 will.</li><li>Use the name <b>exactly as printed</b> on your Aadhaar (in English), including initials and dots, not a nickname or the Hindi spelling.</li><li>Use only the <b>year</b> of birth, all 4 digits – not the full date.</li><li>If your name or date of birth was updated recently, use the new details – the password follows the details in the downloaded copy.</li><li>Still stuck? Download the e-Aadhaar again from the official myAadhaar portal and try the new file.</li></ul>
+<h2>Why remove the password?</h2><p>Many forms, loan apps and offices ask you to upload or email your Aadhaar as a PDF, and some reject locked files. An unlocked copy also works in other PDF tools. Keep it safe – anyone with the file can now open it without a password.</p><div class="chips" style="justify-content:flex-start"><a class="chip" href="/compress-pdf-to-200kb">Compress PDF to 200 KB</a><a class="chip" href="/merge-pdf">Merge PDF</a><a class="chip" href="/aadhaar-pan-print">Aadhaar &amp; PAN print layout</a></div>`,
+    faq: [['What is the password of an e-Aadhaar PDF?', 'The first four letters of your name in capital letters followed by your year of birth in YYYY format, for example SURE1990 for SURESH KUMAR born in 1990.'],
+      ['What if my name has fewer than 4 letters?', 'Use all the letters of the name and then the year of birth. For RIA born in 1990 the password is RIA1990.'],
+      ['Does the space in my name count?', 'No. Spaces are skipped, so SAI KUMAR becomes SAIK. A dot in an initial does count: P. KUMAR becomes P.KU.'],
+      ['Is the password in capital letters or small letters?', 'Capital letters. The password is case-sensitive, so small letters will not open the file.'],
+      ['How do I open the Aadhaar PDF without a password every time?', 'Make the password above, tap Unlock & download, and use the unlocked copy. It opens in any PDF reader without asking for a password.'],
+      ['Is it safe to unlock my Aadhaar here?', 'Yes. The PDF is unlocked inside your browser – it is not uploaded anywhere and we never see your Aadhaar or password. Store the unlocked copy carefully, because it no longer needs a password.']],
+    rel: [['/unlock-pdf', 'Unlock any PDF'], ['/aadhaar-pan-print', 'Aadhaar print layout'], ['/compress-pdf-to-200kb', 'PDF to 200 KB'], ['/merge-pdf', 'Merge PDF']] });
+
   // ---------- A3. photo size hubs (3 Dec 2026): reduce / increase image size in KB, signature resizer ----------
   // Search demand seen on big tool sites: "reduce image size in kb", "signature resize", "increase image size in kb".
   const kbChips = l => `<div class="chips" style="justify-content:flex-start">${l.map(kb => `<a class="chip" href="/compress-image-to-${kbS(kb)}">${kbL(kb)}</a>`).join('')}</div>`;

@@ -7,7 +7,7 @@
   const base = n => n.replace(/\.[^.]+$/, '');
   const pdfBlob = bytes => new Blob([bytes], { type: 'application/pdf' });
   const busy = (btn, on, txt) => { btn.disabled = on; if (txt) btn.textContent = txt; };
-  const err = (box, e) => box.append(el('p', { class: 'bad' }, '⚠ ' + (e.user ? e.message : /encrypt/i.test(e.message) ? 'This PDF is password-protected. Please remove the password first.' : 'Could not process this file: ' + e.message)));
+  const err = (box, e) => box.append(e.user ? el('p', { class: 'bad' }, '⚠ ' + e.message) : /encrypt|password/i.test(e.message || e.name || '') ? el('p', { class: 'bad' }, '⚠ This PDF is password-protected. ', el('a', { href: '/unlock-pdf' }, 'Unlock it first'), ' (free, on your device), then try again.') : el('p', { class: 'bad' }, '⚠ Could not process this file: ' + e.message));
   function parseRanges(s, max) { const out = []; for (const part of s.split(',')) { const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/); if (!m) continue; let a = +m[1], b = m[2] ? +m[2] : a; if (a > b) [a, b] = [b, a]; for (let i = Math.max(1, a); i <= Math.min(max, b); i++) out.push(i - 1); } return out; }
 
   // reorderable file list
@@ -86,6 +86,72 @@
         } catch (e) { err(msg, e); } finally { busy(btn, false, '📈 Increase size'); } };
       box.append(el('div', { style: 'max-width:360px;margin-bottom:14px' }, el('label', {}, 'Minimum size (KB)'), kbIn, chips),
         CW.drop({ accept: 'application/pdf', icon: '📈', label: 'Choose a PDF', onFiles: f => { file = f[0]; btn.disabled = false; msg.replaceChildren(el('p', {}, '📄 ' + file.name + ' – ' + size(file.size))); } }), el('div', { class: 'btns' }, btn), msg);
+    },
+    // Unlock PDF: removes a password the visitor KNOWS (or owner-only print/copy restrictions) with qpdf compiled to WebAssembly.
+    // Nothing is guessed or cracked: a wrong password is simply refused. The file never leaves the device.
+    'unlock-pdf'(box) {
+      const P = window.CW_PRE || {};
+      let file, state, out = [], errs = [];
+      const msg = el('div'), status = el('div', { 'aria-live': 'polite' }), btn = el('button', { class: 'btn', disabled: true }, '🔓 Unlock & download');
+      const pw = el('input', { type: 'password', id: 'pdfpw', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'Type the password you use to open it' });
+      const showPw = el('input', { type: 'checkbox', id: 'pdfpw-show', onchange: () => { pw.type = showPw.checked ? 'text' : 'password'; } });
+      const pwBox = el('div', { style: 'max-width:420px;margin:14px 0 0' }, el('label', { for: 'pdfpw' }, 'PDF password'), pw,
+        el('label', { for: 'pdfpw-show', style: 'font-weight:400;margin:8px 0 0' }, showPw, 'Show password'));
+      // Aadhaar helper (UIDAI rule): first 4 letters of the name in capitals (spaces skipped) + year of birth
+      const nm = el('input', { type: 'text', id: 'aname', autocomplete: 'off', placeholder: 'e.g. SURESH KUMAR' }), yob = el('input', { type: 'number', id: 'ayob', inputmode: 'numeric', min: 1900, max: 2026, placeholder: 'e.g. 1990' });
+      const sug = el('p', { class: 'muted', 'aria-live': 'polite', style: 'margin:10px 0 0' }, 'Type your name as printed on the Aadhaar and your year of birth.');
+      const aadhaarPw = () => { const n = nm.value.replace(/\s+/g, '').toUpperCase().slice(0, 4), y = String(yob.value).trim(); return n && /^(19|20)\d\d$/.test(y) ? n + y : ''; };
+      const upd = () => { const p = aadhaarPw(); sug.replaceChildren(...(p ? ['Your e-Aadhaar password is ', el('b', { class: 'mono' }, p), ' – it has been filled in above.'] : ['Type your name as printed on the Aadhaar and your 4-digit year of birth.'])); if (p) { pw.value = p; } };
+      nm.oninput = upd; yob.oninput = upd;
+      const helper = el('details', { style: 'margin:14px 0 0' }, el('summary', {}, 'Aadhaar PDF? Make the password from your name'),
+        el('div', { class: 'row', style: 'margin-top:10px' }, el('div', {}, el('label', { for: 'aname' }, 'Name on Aadhaar'), nm), el('div', {}, el('label', { for: 'ayob' }, 'Year of birth'), yob)), sug,
+        el('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'UIDAI rule: first 4 letters of the name in CAPITALS + year of birth (SURESH KUMAR, 1990 → SURE1990).'));
+      if (P.aadhaar) helper.open = true;
+
+      let qP; const QPDF = () => qP || (qP = CW.loadScript('/vendor/qpdf-wasm-0.3.1/qpdf.js').then(() => window.Module({ locateFile: () => '/vendor/qpdf-wasm-0.3.1/qpdf.wasm', print: s => out.push(s), printErr: s => errs.push(s) })).catch(e => { qP = null; throw e; }));
+      const run = (q, args) => { out = []; errs = []; let rc; try { rc = q.callMain(args); } catch (e) { rc = e && e.status != null ? e.status : 2; } return rc; };
+      const clean = q => { for (const f of ['/in.pdf', '/out.pdf']) { try { q.FS.unlink(f); } catch (e) { /* not there */ } } };
+      const label = () => state === 'owner' ? '🔓 Remove restrictions & download' : '🔓 Unlock & download';
+      const user = m => Object.assign(new Error(m), { user: true });
+
+      async function inspect() {
+        status.replaceChildren(el('p', { class: 'muted' }, '📄 ' + file.name + ' – ' + size(file.size) + ' · checking…')); msg.replaceChildren(); btn.disabled = true;
+        try {
+          const q = await QPDF(); q.FS.writeFile('/in.pdf', new Uint8Array(await file.arrayBuffer()));
+          const rc = run(q, ['--show-encryption', '/in.pdf']), e = errs.join(' ');
+          state = /invalid password/i.test(e) ? 'user' : out.some(l => /not encrypted/i.test(l)) ? 'none' : rc === 0 || rc === 3 ? 'owner' : 'bad';
+          const head = '📄 ' + file.name + ' – ' + size(file.size);
+          status.replaceChildren(el('p', {}, head), el('p', { class: state === 'bad' ? 'bad' : state === 'none' ? 'ok' : '' }, {
+            user: '🔒 This PDF needs a password to open. Type it below and tap Unlock.',
+            owner: '🔐 This PDF opens without a password but blocks printing, copying or editing. Tap the button to remove those restrictions (only for your own documents).',
+            none: '✓ This PDF is not password-protected – there is nothing to unlock. You can use it in any PDF tool directly.',
+            bad: '⚠ This does not look like a valid PDF file, so it cannot be unlocked.' }[state]));
+          pwBox.hidden = helper.hidden = state !== 'user'; btn.disabled = state === 'none' || state === 'bad'; busy(btn, btn.disabled, label());
+          if (state === 'user') pw.focus({ preventScroll: true });
+        } catch (e) { status.replaceChildren(); err(msg, e); }
+      }
+
+      btn.onclick = async () => {
+        msg.replaceChildren(); busy(btn, true, 'Unlocking…');
+        try {
+          if (state === 'user' && !pw.value) throw user('Type the password first – it is the one you use to open this PDF.');
+          const q = await QPDF(); run(q, ['--password=' + (state === 'user' ? pw.value : ''), '--decrypt', '/in.pdf', '/out.pdf']);
+          if (/invalid password/i.test(errs.join(' '))) throw user('That password is not correct. Check capital letters and spaces' + (helper.hidden ? '' : ' – for Aadhaar, use the name exactly as printed and your year of birth') + '.');
+          let bytes; try { bytes = q.FS.readFile('/out.pdf'); } catch (e) { throw user('Could not unlock this file: ' + (errs.filter(l => !/^WARNING/.test(l)).pop() || 'unknown error').replace(/^[^:]*:\s*\/in\.pdf:\s*/, '')); }
+          try { q.FS.unlink('/out.pdf'); } catch (e) { /* ignore */ }
+          const nmOut = base(file.name) + '-unlocked.pdf', b = pdfBlob(bytes);
+          download(b, nmOut);
+          msg.append(el('p', { class: 'ok' }, '✓ ' + (state === 'owner' ? 'Restrictions removed' : 'Password removed') + ' • ' + size(bytes.length) + ' • downloaded as ' + nmOut),
+            el('div', { class: 'btns' }, el('button', { class: 'btn sm sec', onclick: () => download(b, nmOut) }, '⬇ Download again')),
+            el('div', { class: 'chips', style: 'justify-content:flex-start;margin-top:8px' }, [['/compress-pdf', 'Compress PDF'], ['/merge-pdf', 'Merge PDF'], ['/pdf-to-jpg', 'PDF to JPG']].map(([h, t]) => el('a', { class: 'chip', href: h }, 'Next: ' + t))));
+        } catch (e) { err(msg, e); } finally { busy(btn, false, label()); }
+      };
+      pw.onkeydown = e => { if (e.key === 'Enter' && !btn.disabled) btn.click(); };
+
+      pwBox.hidden = helper.hidden = !P.aadhaar;
+      box.append(CW.drop({ accept: 'application/pdf,.pdf', icon: '🔓', label: 'Choose a locked PDF', onFiles: f => { file = f[0]; inspect(); } }), status, pwBox, helper,
+        el('div', { class: 'btns' }, btn), msg, el('p', { class: 'muted small', style: 'margin-top:10px' }, 'Works only with a password you know – nothing is guessed or cracked. The PDF is unlocked on your device and never uploaded.'));
+      addEventListener('pagehide', () => { if (qP) qP.then(clean, () => {}); });
     },
   };
   // ---- Compress PDF to a target size ----

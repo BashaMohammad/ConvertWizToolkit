@@ -23,12 +23,14 @@ const YEAR = new Date().getFullYear(), TODAY = new Date().toISOString().slice(0,
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // copy static and fingerprint assets
+const H = require('./src/toolbox-heights.json');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(path.join(__dirname, 'static'), OUT, { recursive: true });
 // Reserve each tool's space before its script fills the box, so the text below does not jump (CLS).
 // Heights were measured after load at 390 px and 1280 px (floor = 95%); re-measure when a tool's layout changes a lot.
 {
-  const H = require('./src/toolbox-heights.json'), sel = t => `body:not(.embed) .toolbox[data-tool="${t}"]`;
+  // keys "land:<slug>" reserve space on one landing page whose pre-filled tool is taller than the base tool (e.g. a helper shown open)
+  const sel = t => t.startsWith('land:') ? `body:not(.embed) .toolbox[data-tool][data-land="${t.slice(5)}"]` : `body:not(.embed) .toolbox[data-tool="${t}"]`;
   const rules = (i, q) => `@media ${q}{${Object.entries(H).map(([t, h]) => `${sel(t)}{min-height:${Math.max(220, h[i])}px}`).join('')}}`;
   fs.appendFileSync(path.join(OUT, 'assets', 'app.css'), '\n' + rules(0, '(max-width:420px)') + rules(1, '(min-width:421px)') + '\n');
 }
@@ -78,7 +80,7 @@ const card = t => `<a class="tc" data-c="${t.c}" href="/${t.s}" data-k="${esc((t
 const crumb = items => ({ '@type': 'BreadcrumbList', name: items.map(([n]) => n).join(' › '), itemListElement: items.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: SITE + u })) });
 const faqLd = f => ({ '@type': 'FAQPage', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 
-const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches', size: 'Photo size in KB' };
+const FAM = { kb: 'Compress image to a size', pdfkb: 'Compress PDF to a size', px: 'Resize to a size', ctc: 'In-hand salary by CTC', 'emi-home': 'Home loan EMI by amount', 'emi-car': 'Car loan EMI by amount', 'emi-personal': 'Personal loan EMI by amount', cgpa: 'CGPA to percentage', cm: 'Height in cm', ftin: 'Height in feet and inches', size: 'Photo size in KB', pdfpw: 'Unlock PDF' };
 // Chip lists stay short: a few useful values in view, the rest behind one "Show all" link (still crawlable HTML).
 const chipRow = ls => `<div class="chips" style="justify-content:flex-start">${ls.map(([h, n]) => `<a class="chip" href="${h}">${esc(n)}</a>`).join('')}</div>`;
 const chipSet = (show, all) => show.length >= all.length ? chipRow(all) : chipRow(show) + (rest => `<details class="more-chips"><summary>${rest.length} more</summary>${chipRow(rest)}</details>`)(all.filter(x => !show.includes(x)));
@@ -116,7 +118,7 @@ for (const l of LANDINGS) {
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/${cat.slug}">${cat.name}</a> › <a href="/${t.s}">${esc(t.n)}</a></div>
 <div class="tool-head"><span class="tool-ico" data-c="${t.c}">${t.e}</span><div class="th-txt"><h1>${esc(l.h1)}</h1><p class="lead">${esc(l.lead)}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(l.h1 + ' – free on ConvertWiz: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a></div></div>
 <div class="answer">${l.answer}</div>
-<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
+<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"${H['land:' + l.s] ? ` data-land="${l.s}"` : ''}><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
 ${l.body}
 <h2>Frequently asked questions</h2>${l.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <h2>${esc(FAM[l.fam])}</h2>${nearChips(l)}
@@ -137,7 +139,7 @@ for (const t of TOOLS.filter(x => x.g === 'calc')) {
 // ---------- share target landing ----------
 write('shared.html', head({ title: 'Shared files | ConvertWiz', desc: 'Choose what to do with the files you shared to ConvertWiz.', url: '/shared', noindex: true }) + shell('', `<h1>What would you like to do?</h1><p class="lead" id="sh-info">Loading your shared files…</p>
 <div class="grid" id="sh-img" hidden>${['image-compressor', 'exam-photo-resizer', 'image-resizer', 'passport-photo-maker', 'jpg-to-pdf', 'png-to-jpg'].map(x => card(bySlug[x]).replace('href="/' + x + '"', 'href="/' + x + '?shared=1"')).join('')}</div>
-<div class="grid" id="sh-pdf" hidden>${['compress-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'rotate-pdf'].map(x => card(bySlug[x]).replace('href="/' + x + '"', 'href="/' + x + '?shared=1"')).join('')}</div>
+<div class="grid" id="sh-pdf" hidden>${['compress-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-jpg', 'rotate-pdf', 'unlock-pdf'].map(x => card(bySlug[x]).replace('href="/' + x + '"', 'href="/' + x + '?shared=1"')).join('')}</div>
 <script>(async function(){try{var c=await caches.open('cw-share'),k=await c.keys(),t=[];for(var i=0;i<k.length;i++){var r=await c.match(k[i]);t.push(r.headers.get('content-type')||'')}var info=document.getElementById('sh-info');if(!t.length){info.textContent='No shared files found. Open a tool and choose your file.';return}var pdf=t.every(function(x){return x==='application/pdf'});info.textContent=t.length+(t.length>1?' files':' file')+' ready. Choose a tool – your files stay on this device.';document.getElementById(pdf?'sh-pdf':'sh-img').hidden=false}catch(e){document.getElementById('sh-info').textContent='Open a tool and choose your file.'}})()</script>`) + '</body></html>');
 
 // ---------- exam pages ----------
@@ -275,7 +277,7 @@ write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.
   // Search Console verification files must answer at their exact .html URL (no clean-URL redirect).
   const gsc = fs.readdirSync(OUT).filter(f => /^google[0-9a-f]+\.html$/.test(f)).map(f => `/${f} /${f.slice(0, -5)} 200`);
   write('_redirects', [...gsc, ...vc.redirects.map(r => `${r.source} ${r.destination} ${r.permanent ? 301 : 302}`)].join('\n') + '\n');
-  const pat = s => s.replace('(.*)\\.mjs', '*.mjs').replace('(.*)', '*');
+  const pat = s => s.replace(/\(\.\*\)\\\.(\w+)/, '*.$1').replace('(.*)', '*');
   write('_headers', vc.headers.map(h => pat(h.source) + '\n' + h.headers.map(x => `  ${x.key}: ${x.value}`).join('\n')).join('\n') + '\n');
 }
 write('ads.txt', 'google.com, pub-2287734666559045, DIRECT, f08c47fec0942fa0\n');
