@@ -17,3 +17,7 @@ Free, private online tools (image, PDF, GST/EMI/tax calculators, unit converters
 Pushing to `main` deploys production on Vercel. Other branches get preview deployments.
 
 > The previous Replit-built app is kept in `legacy/` for reference. Do **not** publish from Replit any more – it would overwrite this site.
+
+## Publishing and rollback
+- Publish a tested branch: `scripts/deploy.sh` (prints the IST date, keeps two rollback points on branches `backup/prod-1` and `backup/prod-2`, then fast-forwards `main`).
+- Roll back: `scripts/rollback.sh 1` (previous version) or `scripts/rollback.sh 2` (two versions back). Instant option: Cloudflare → Workers → convertwiztoolkit → Deployments → Rollback.
