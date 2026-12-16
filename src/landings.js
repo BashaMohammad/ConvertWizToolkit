@@ -61,6 +61,22 @@ module.exports = function landings(EXAMS) {
       rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
   }
 
+  // 300 KB information-gain section (SEO 16 Dec 2026). Test data: our own Compress PDF tool on 6 sample documents we made
+  // (contents invented), Chrome on a computer, 16 Dec 2026 – raw results kept with the tracker. Official limits quoted from the linked documents.
+  const IMD = 'https://internal.imd.gov.in/recruits/20251123_rec_249.pdf', GPSP = 'https://www.indembassybern.gov.in/docs/1764255613SOP%20for%20Applicant%20Portal%20GPSP2.0.pdf';
+  const PDF300 = `<h2>We tested it: 6 everyday PDFs compressed to 300 KB</h2><p>We ran six typical upload documents through the tool above (target 300 KB) and checked each result at 100% zoom.</p>` +
+    table(['Document', 'Before', 'After (B&amp;W)', 'Result'], [
+      ['Phone photo of a mark sheet, 1 page', '1,306 KB', '162 KB (144)', '150 DPI – sharp'],
+      ['Colour scan at 300 DPI, 1 page', '737 KB', '143 KB (124)', '150 DPI – sharp'],
+      ['3 colour scans (10th, 12th, degree)', '1,094 KB', '298 KB (293)', '150 DPI – clear'],
+      ['10-page grey scan', '1,767 KB', '296 KB (296)', '72 DPI – small print hard to read'],
+      ['Typed letter from Word, 4 pages', '9 KB', 'No change needed', 'Already far below 300 KB'],
+      ['Typed form + phone photo of an ID, 2 pages', '1,247 KB', '296 KB (297)', '120 DPI – readable, photo grainy']]) +
+    `<p class="note">Every result was below 300,000 bytes, so it passes portals that count 1 KB as 1,000 or 1,024 bytes. Each took under 4 seconds. Tested 16 Dec 2026 on sample documents we created; your files will give different numbers.</p>
+<h3>What the test shows</h3><ul><li><b>1–3 scanned pages fit easily</b> at 150 DPI with clear text.</li><li><b>Long scans lose detail:</b> at 10 pages the tool had to drop to 72 DPI. Upload only the pages the form asks for, or <a href="/split-pdf">split the PDF</a>.</li><li><b>Black &amp; white helps colour scans only</b> – it saved 11–13% on our colour pages and nothing on the grey scan.</li><li><b>Mixed files come out weakest:</b> when one page is a large photo, every page is saved as an image. Shrink the photo first (<a href="/compress-image-to-100kb">compress image to 100 KB</a>), then make the PDF.</li><li><b>Typed PDFs are usually tiny</b> – check the size before compressing.</li></ul>
+<h2>Under 300 KB but still rejected? Check these</h2><ul><li><b>Each document has its own limit.</b> IMD's online application, for example, allows a category certificate PDF of max 200 KB but 10th/12th certificates of max 500 KB each. Read the limit next to each upload box.</li><li><b>The limit can be for all files together.</b> The Indian passport applicant portal SOP says “The total of all uploaded documents should be not more than 1 MB”.</li><li><b>Wrong file type.</b> Certificates usually must be PDF, while the photo and signature must be JPG/PNG (IMD: “All certificates must be in PDF format only”).</li><li><b>Password-protected PDF.</b> Bank statements and e-Aadhaar are locked; remove the password you know with <a href="/unlock-pdf">Unlock PDF</a> before uploading.</li></ul>
+<p class="src">Sources: <a href="${IMD}" rel="nofollow noopener" target="_blank">IMD – Instructions for filling the online application form (Nov 2025)</a> · <a href="${GPSP}" rel="nofollow noopener" target="_blank">Embassy of India, Bern – SOP for document uploading in Applicant Portal</a>. Checked 16 Dec 2026.</p>`;
+
   // ---------- A2. compress PDF to N KB (the PDF engine searches for the best quality under the limit) ----------
   const PKBS = [50, 100, 150, 200, 250, 300, 500, 1000, 2000], PKB_TOP = [100, 200, 250, 500, 1000];
   for (const kb of PKBS) {
@@ -79,11 +95,12 @@ module.exports = function landings(EXAMS) {
       'For email attachments, a smaller file opens faster on phones – try 500 KB if the recipient only needs to read it.'];
     P.push({ s, fam: 'pdfkb', tool: 'compress-pdf', pre: { kb }, top: PKB_TOP.includes(kb),
       title: `Compress PDF to ${K} – Reduce PDF Size to ${K} Online Free`,
-      desc: `Reduce a PDF to under ${K} for exam, job and government forms. Free, private and works on your phone – the file never leaves your device.`,
+      desc: `PDF resize to ${K}: compress a PDF to under ${K} for exam, job and government forms. Free, private and works on your phone – the file never leaves your device.`,
       h1: `Compress PDF to ${K}`, nav: K,
       lead: `The target is already set to ${K}. Choose your PDF and download a file that is ${K} or smaller.`,
       answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes. The tool first tries a lossless clean-up and only re-saves pages as images if that is not enough, choosing the highest quality that still fits.`,
-      body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>`,
+      body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>` + (kb === 300 ? PDF300 : ''),
+      ...(kb === 300 ? { upd: '2026-12-16' } : {}),
       faq: [[`How do I reduce PDF size to ${K}?`, `Choose your PDF above – the ${K} target is already set – and tap Compress PDF. The tool tries a lossless clean-up first and re-saves pages as images only if needed, so you get the sharpest file under ${K}. No upload and no watermark.`],
         [`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
         ...(kb <= 500 ? [[`The form says “less than ${K}” – will the file pass?`, `Yes. The tool keeps the file below ${fmt(kb * 1000)} bytes (for example ${kb - 1} KB or less), so it passes portals that say “up to ${K}”, “below ${K}” or “less than ${K}”, whether they count 1 KB as 1,000 or 1,024 bytes.`]] : []),
@@ -240,10 +257,12 @@ module.exports = function landings(EXAMS) {
     const n = C['salary-calculator'].c({ ...sd, ctc, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc, reg: 'old' });
     const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
     P.push({ s, fam: 'ctc', tool: 'salary-calculator', pre: { ctc }, top: CTC_TOP.includes(L),
-      title: L >= 100 ? `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)` : `${L} LPA In-Hand Salary: ${n.main[1]}/Month (${L} Lakh CTC)`,
-      desc: `${L >= 100 ? '1 crore CTC' : L + ' LPA'} in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
-      h1: `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
-      lead: `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
+      // SEO 16 Dec 2026 (sprint Group A): fresher packages are searched as "4.2 lpa in hand salary (per month)" / "4.2 lakh per annum in month"
+      title: L >= 100 ? `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)` : L < 10 ? `${L} LPA In-Hand Salary per Month: ${n.main[1]} (FY 2026-27)` : `${L} LPA In-Hand Salary: ${n.main[1]}/Month (${L} Lakh CTC)`,
+      desc: L < 10 ? `${L} LPA in hand salary is about ${n.main[1]} per month (new regime) or ${o.main[1]} (old regime). ${L} lakh per annum in month, with PF, tax and gratuity for FY 2026-27.` : `${L >= 100 ? '1 crore CTC' : L + ' LPA'} in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
+      h1: L < 10 ? `${L} LPA In-Hand Salary per Month` : `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
+      lead: L < 10 ? `${L} LPA in hand salary: about ${n.main[1]} a month from a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.` : `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
+      ...(L < 10 ? { upd: '2026-12-16' } : {}),
       answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).` + (L >= 10 && L < 100 && CTCS.includes(L / 10) ? ` Looking for <a href="/${ctcSlug(L / 10)}-ctc-in-hand-salary">${L / 10} LPA (₹${L / 10} lakh)</a> instead?` : ''),
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}

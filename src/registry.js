@@ -105,7 +105,7 @@ const TOOLS = [
     f: [PRIV, ['Is there a watermark?', 'No. The merged PDF has no watermark and is completely free.'], ['Can I merge password-protected PDFs?', 'Remove the password first with Unlock PDF (type the password once, free and on your device), then merge the unlocked files.']] },
   { s: 'compress-pdf', n: 'Compress PDF', c: 'pdf', e: '🗜️', g: 'pdf', pop: 1, india: 1,
     sd: 'Shrink a PDF to 100 KB, 200 KB, 500 KB or any size an upload form asks for.',
-    t: 'Compress PDF Online Free – Reduce PDF File Size Without Uploading | ConvertWiz',
+    t: 'Compress PDF Online Free – Reduce PDF File Size, No Upload',
     d: 'Reduce PDF file size for forms, email and WhatsApp. Set any size limit and get the clearest PDF that fits. Free, no watermark, nothing uploaded.',
     i: 'Upload portals often reject certificates and mark sheets that are too large. Enter the maximum size the form allows and ConvertWiz shrinks your PDF to fit, keeping pages as clear as possible.',
     st: ['Enter the maximum size allowed by the form (for example 200 KB).', 'Choose your PDF and click Compress PDF.', 'Check the new size and download the file.'],

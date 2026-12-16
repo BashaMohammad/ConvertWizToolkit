@@ -113,7 +113,7 @@ ${popular(t.s)}<h2>Related tools</h2><div class="grid">${rel.map(card).join('')}
 // ---------- ready-answer landing pages (src/landings.js) ----------
 for (const l of LANDINGS) {
   const t = bySlug[l.tool], cat = CATS[t.c], url = '/' + l.s;
-  const ld = [{ '@type': 'WebApplication', name: l.h1, url: SITE + url, description: l.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
+  const ld = [{ '@type': 'WebApplication', name: l.h1, url: SITE + url, description: l.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, ...(l.upd ? { dateModified: l.upd } : {}) },
     crumb([['Home', '/'], [cat.name, '/' + cat.slug], [t.n, '/' + t.s], [l.h1, url]]), faqLd(l.faq)];
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/${cat.slug}">${cat.name}</a> › <a href="/${t.s}">${esc(t.n)}</a></div>
 <div class="tool-head"><span class="tool-ico" data-c="${t.c}">${t.e}</span><div class="th-txt"><h1>${esc(l.h1)}</h1><p class="lead">${esc(l.lead)}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(l.h1 + ' – free on ConvertWiz: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a></div></div>
@@ -122,7 +122,7 @@ for (const l of LANDINGS) {
 ${l.body}
 <h2>Frequently asked questions</h2>${l.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <h2>${esc(FAM[l.fam])}</h2>${nearChips(l)}
-<p style="margin-top:22px"><a class="btn sec" href="/${t.s}">Open the full ${esc(t.n)} →</a></p>`;
+<p style="margin-top:22px"><a class="btn sec" href="/${t.s}">Open the full ${esc(t.n)} →</a></p>${l.upd ? `\n<p class="src">Last updated: ${new Date(l.upd + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>` : ''}`;
   write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}${l.exam ? ';window.CW_EXAM=' + JSON.stringify({ items: l.exam }) : ''}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
 }
 

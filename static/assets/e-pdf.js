@@ -170,7 +170,7 @@
       const target = MAXB(st.kb), prog = el('p', { class: 'muted' }, 'Reading PDF…'); msg.append(prog);
       try {
         const { PDFDocument } = await LIB(); const buf = await file.arrayBuffer();
-        if (file.size <= target && !st.gray) { msg.replaceChildren(el('p', { class: 'ok' }, '✓ This PDF is already ' + size(file.size) + ', which is under ' + st.kb + ' KB. No compression needed.')); busy(btn, false, '🗜️ Compress PDF'); return; }
+        if (file.size <= target) { msg.replaceChildren(el('p', { class: 'ok' }, '✓ This PDF is already ' + size(file.size) + ', which is under ' + st.kb + ' KB. No compression needed.')); busy(btn, false, '🗜️ Compress PDF'); return; }
         // 1) lossless pass: rebuild with object streams (keeps text selectable)
         if (!st.gray) { const d = await PDFDocument.load(buf, { ignoreEncryption: false }); const b = await d.save({ useObjectStreams: true }); if (b.length <= target) return done(b, false, null, null); }
         // 2) page-image pass: render pages, re-encode as JPEG, search quality and resolution
