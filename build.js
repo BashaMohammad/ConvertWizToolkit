@@ -6,6 +6,12 @@ const { EXAMS, CHECKED } = require('./src/exams');
 const LAST_CHECKED = EXAMS.map(e => e.checked || CHECKED).sort((a, b) => new Date(b) - new Date(a))[0];
 const LANDINGS = require('./src/landings')(EXAMS);
 const GUIDES = require('./src/guides');
+// AdSense review (Dec 2026): pages that only swap a number in one template look like "low value content".
+// These families stay on the site and keep working for visitors, but are noindex and left out of the sitemap.
+// To bring a family back to Google later, remove it from this list (best after giving its pages more unique text).
+const NOINDEX_FAMS = new Set(['kb', 'pdfkb', 'px', 'ctc', 'emi-home', 'emi-car', 'emi-personal', 'cgpa', 'cm', 'ftin']);
+const indexed = l => !NOINDEX_FAMS.has(l.fam);
+const ABOUT = require('./src/about');
 const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
 // Official ConvertWiz social profiles (shown in the footer and in Organization sameAs). Add new ones here.
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@Convertwiz'], ['X (Twitter)', 'https://x.com/ConvertwizApp']];
@@ -54,13 +60,13 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <link rel="stylesheet" href="${A('app.css')}">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o })}</script>`).join('')}
 ${PROD ? `${GA}
-${embed ? '' : `<script>(function(){var d=0;function L(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2287734666559045';document.head.appendChild(s)}['pointerdown','keydown','scroll','touchstart'].forEach(function(e){addEventListener(e,L,{once:true,passive:true})});addEventListener('load',function(){setTimeout(L,2500)})})();</script>`}` : ''}
+${embed ? '' : '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2287734666559045" crossorigin="anonymous"></script>'}` : ''}
 ${ON_VERCEL ? '<script defer src="/_vercel/insights/script.js"></script><script defer src="/_vercel/speed-insights/script.js"></script>' : ''}
 </head>`;
 }
 const SHORT = { image: 'Image', pdf: 'PDF', finance: 'Finance', calc: 'Calculators', units: 'Converters', text: 'Text', dev: 'Dev tools' };
 const navM = Object.entries(CATS).map(([k, c]) => `<a href="/${c.slug}" data-c="${k}">${c.e} ${SHORT[k]}</a>`).join('');
-const nav = Object.entries(CATS).map(([k, c]) => `<a href="/${c.slug}">${SHORT[k]}</a>`).join('') + '<a href="/pro">✨ Pro</a>';
+const nav = Object.entries(CATS).map(([k, c]) => `<a href="/${c.slug}">${SHORT[k]}</a>`).join('');
 function shell(bodyAttr, main) {
   return `<body${bodyAttr}><a href="#main" style="position:absolute;left:-999px">Skip to content</a>
 <header class="top"><div class="wrap"><a class="logo" href="/" aria-label="ConvertWiz home"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M9 12h12l-3-3M23 20H11l3 3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Convert<b>Wiz</b></span></a><nav class="cats" aria-label="Categories">${nav}</nav><span class="sp"></span>
@@ -70,7 +76,7 @@ function shell(bodyAttr, main) {
 <footer><div class="wrap"><div class="cols">
 <div><b>ConvertWiz</b>Free, fast and private online tools. Files are processed on your device.<br><br>© ${YEAR} ConvertWiz</div>
 ${Object.values(CATS).slice(0, 3).map(c => `<div><b>${c.name}</b>${TOOLS.filter(t => CATS[t.c] === c).slice(0, 6).map(t => `<a href="/${t.s}">${t.n}</a>`).join('')}</div>`).join('')}
-<div><b>Company</b><a href="/about">About</a><a href="/blog">Guides</a><a href="/pro">ConvertWiz Pro</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
+<div><b>Company</b><a href="/about">About</a><a href="/blog">Guides</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
 </div></div></footer>
 <dialog id="sd" aria-label="Search tools"><input type="search" placeholder="Search ${TOOLS.length} tools… e.g. compress, GST, PDF" aria-label="Search"><ul></ul></dialog>
 <script src="${A('app.js')}" defer></script>`;
@@ -104,7 +110,7 @@ for (const t of TOOLS) {
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/${cat.slug}">${cat.name}</a></div>
 <div class="tool-head"><span class="tool-ico" data-c="${t.c}">${t.e}</span><div class="th-txt"><h1>${esc(t.n)}</h1><p class="lead">${esc(t.i)}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(t.n + ' – free on ConvertWiz: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a><button class="ibtn star" id="favBtn" aria-label="Favourite">☆</button></div></div>${t.s === 'exam-photo-resizer' ? examLinks() : ''}
 ${sizePicks(t.s)}<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
-<h2>How to use the ${esc(t.n)}</h2><ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+${ABOUT[t.s] ? `<section class="prose about-tool">${ABOUT[t.s]}</section>\n` : ''}<h2>How to use the ${esc(t.n)}</h2><ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
 <h2>Frequently asked questions</h2>${t.f.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 ${popular(t.s)}<h2>Related tools</h2><div class="grid">${rel.map(card).join('')}</div>${t.g === 'calc' ? embedBox(t) : ''}`;
   write(t.s + '.html', head({ title: t.t, desc: t.d, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
@@ -123,7 +129,7 @@ ${l.body}
 <h2>Frequently asked questions</h2>${l.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <h2>${esc(FAM[l.fam])}</h2>${nearChips(l)}
 <p style="margin-top:22px"><a class="btn sec" href="/${t.s}">Open the full ${esc(t.n)} →</a></p>${l.upd ? `\n<p class="src">Last updated: ${new Date(l.upd + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>` : ''}`;
-  write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}${l.exam ? ';window.CW_EXAM=' + JSON.stringify({ items: l.exam }) : ''}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
+  write(l.s + '.html', head({ title: l.title, desc: l.desc, url, ld, noindex: !indexed(l) }) + shell(` data-tool="${t.s}"`, main) + `<script>window.CW_PRE=${JSON.stringify(l.pre)}${l.exam ? ';window.CW_EXAM=' + JSON.stringify({ items: l.exam }) : ''}</script><script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
 }
 
 // ---------- embeddable calculators ----------
@@ -209,6 +215,7 @@ for (const [k, c] of Object.entries(CATS)) {
 ].map(([h, ls]) => `<h3>${h}</h3><div class="chips" style="justify-content:flex-start">${ls.filter(([u]) => SLUGS.has(u.slice(1))).map(([u, n]) => `<a class="chip" href="${u}">${esc(n)}</a>`).join('')}</div>`).join('')}</section>
 <section data-cat="pop"><h2>🔥 Most popular</h2><div class="grid">${pop.map(card).join('')}</div></section>
 ${Object.entries(CATS).map(([k, c]) => `<section data-cat="${k}"><div class="sec-h"><h2>${c.e} ${c.name}</h2><a href="/${c.slug}">View all →</a></div><div class="grid">${TOOLS.filter(t => t.c === k).map(card).join('')}</div></section>`).join('')}
+<section class="prose about-tool" style="margin-top:40px">${ABOUT._home}</section>
 <section style="margin-top:40px" class="two"><div class="card"><h2 style="margin-top:0">🔒 Private by design</h2><p class="muted">Images, PDFs and text are processed with your browser's own engine. Nothing is uploaded to our servers, which also makes ConvertWiz fast even on mobile data.</p></div>
 <div class="card"><h2 style="margin-top:0">📱 Install as an app</h2><p class="muted">Add ConvertWiz to your home screen from your browser menu for one-tap access. Many tools also work offline after your first visit.</p></div></section>`;
   const ld = [{ '@type': 'WebSite', name: 'ConvertWiz', url: SITE + '/', description: 'Free online converters and calculators for India' }, { '@type': 'Organization', name: 'ConvertWiz', url: SITE, logo: SITE + '/icon-192.png', email: 'support@convertwiz.in', sameAs: SAME_AS }];
@@ -245,7 +252,7 @@ page('contact', 'Contact Us', 'Contact the ConvertWiz team for feedback, bug rep
 page('pro', 'ConvertWiz Pro (coming soon)', 'ConvertWiz Pro: an ad-free experience, bigger batches and advanced document tools. Join the waitlist.', `
 <div class="pro"><h2 style="margin-top:0">✨ ConvertWiz Pro is coming</h2><p>Everything on ConvertWiz stays free. Pro will add extras for people who use our tools every day.</p></div>
 <h2>Planned Pro features</h2><ul><li>Ad-free experience on every device</li><li>Unlimited batch processing and ZIP downloads</li><li>PDF to Word, Excel and PowerPoint conversion with accurate layouts</li><li>PDF compression, OCR and e-signature</li><li>Background remover and passport photo maker with print sheets</li><li>Saved presets, history and priority support</li></ul>
-<h2>Join the waitlist</h2><p>Be the first to know when Pro launches and get an early-bird discount: <a class="btn" href="mailto:support@convertwiz.in?subject=ConvertWiz%20Pro%20waitlist&body=Please%20add%20me%20to%20the%20ConvertWiz%20Pro%20waitlist.%20The%20feature%20I%20want%20most%20is%3A%20">📩 Join the waitlist</a></p>`);
+<h2>Join the waitlist</h2><p>Be the first to know when Pro launches and get an early-bird discount: <a class="btn" href="mailto:support@convertwiz.in?subject=ConvertWiz%20Pro%20waitlist&body=Please%20add%20me%20to%20the%20ConvertWiz%20Pro%20waitlist.%20The%20feature%20I%20want%20most%20is%3A%20">📩 Join the waitlist</a></p>`, true); // hidden until Pro launches: noindex, not linked, not in the sitemap
 page('privacy', 'Privacy Policy', 'How ConvertWiz handles your data: files are processed locally in your browser; we use cookies for analytics and advertising.', `
 <p><i>Last updated: ${TODAY}</i></p>
 <h2>Files and text you use with our tools</h2><p>Our tools run inside your web browser. Images, PDFs and text you process are <b>not uploaded</b> to our servers, and we cannot see them. The currency converter requests exchange rates from a third-party rate service, and no personal data is sent with that request.</p>
@@ -264,7 +271,7 @@ page('terms', 'Terms of Use & Disclaimer', 'Terms of use and disclaimer for Conv
 write('404.html', head({ title: 'Page not found | ConvertWiz', desc: 'Page not found', url: '/404', noindex: true }) + shell('', `<section class="hero"><h1>404 – Page not found</h1><p class="lead">The page you're looking for doesn't exist or has moved. Try searching for the tool you need:</p><div class="bigsearch"><input id="q" type="search" placeholder="Search tools…" aria-label="Filter tools"></div></section><div class="grid">${TOOLS.map(card).join('')}</div>`) + '</body></html>');
 
 // ---------- machine files ----------
-const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/pro', '0.4'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
+const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.filter(indexed).map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
 // llms.txt: a short plain-text map of the site for AI assistants (https://llmstxt.org)
 write('llms.txt', `# ConvertWiz\n\n> Free, private online tools made for India: compress images and PDFs to an exact KB size, resize photos and signatures for exam forms (SSC, UPSC, NEET, JEE, IBPS, SBI, RRB), and calculate in-hand salary, EMI, GST and income tax. Files are processed in the browser and never uploaded. No sign-up.\n\n` +
   Object.entries(CATS).map(([k, c]) => `## ${c.name}\n\n` + TOOLS.filter(t => t.c === k).map(t => `- [${t.n}](${SITE}/${t.s}): ${t.d}`).join('\n')).join('\n\n') +
