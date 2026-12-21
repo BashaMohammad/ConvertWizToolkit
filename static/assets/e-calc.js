@@ -2,7 +2,7 @@
 (function () {
   const { el, fmt, rs } = CW;
   const pct = n => fmt(n, 2) + '%';
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; // local date (IST), not UTC
   const L = n => { const a = Math.abs(n), s = n < 0 ? '-' : ''; return a >= 1e7 ? s + '₹' + fmt(a / 1e7, a >= 1e9 ? 0 : 2) + ' Cr' : a >= 1e5 ? s + '₹' + fmt(a / 1e5, 2) + ' L' : a >= 1e3 ? s + '₹' + fmt(a / 1e3, 1) + 'K' : s + '₹' + fmt(a, 0); };
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) { const v = String(a[k]); if ((k === 'stroke' || k === 'fill') && v.startsWith('var(')) e.style[k] = v; else e.setAttribute(k, v); } return e; };
