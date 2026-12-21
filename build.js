@@ -9,7 +9,8 @@ const GUIDES = require('./src/guides');
 // AdSense review (Dec 2026): pages that only swap a number in one template look like "low value content".
 // These families stay on the site and keep working for visitors, but are noindex and left out of the sitemap.
 // To bring a family back to Google later, remove it from this list (best after giving its pages more unique text).
-const NOINDEX_FAMS = new Set(['kb', 'pdfkb', 'px', 'ctc', 'emi-home', 'emi-car', 'emi-personal', 'cgpa', 'cm', 'ftin']);
+// 21 Dec 2026 (Basha's go): kb, pdfkb and ctc are back in the index – they earned 45% of Google clicks (GSC 12–18 Dec).
+const NOINDEX_FAMS = new Set(['px', 'emi-home', 'emi-car', 'emi-personal', 'cgpa', 'cm', 'ftin']);
 const indexed = l => !NOINDEX_FAMS.has(l.fam);
 const ABOUT = require('./src/about');
 const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
