@@ -34,6 +34,15 @@ module.exports = {
 <li><b>Remove pages you don't need</b> with Split PDF first; fewer pages means each page can keep more detail.</li>
 <li><b>Check the result before uploading.</b> Zoom in on the smallest text, such as a roll number or date, and make sure it is still readable.</li></ul>`,
 
+  'protect-pdf': `<h2>When to lock a PDF</h2>
+<p>Salary slips, Form 16, ITR acknowledgements, bank statements and scanned Aadhaar or PAN copies carry details that are useful to fraudsters: your PAN, account number, address and income. Email and WhatsApp messages are forwarded, synced to other devices and kept for years, so a file sent without a password can end up being opened by people you never meant to share it with. A password means only the person you tell it to can open the file.</p>
+<h2>Getting it right</h2>
+<ul><li><b>Send the password separately.</b> If the password is in the same email as the attachment, anyone who sees the email can open the file. Share it by phone call or SMS.</li>
+<li><b>Keep the original.</b> A strong PDF password cannot be recovered or reset. Keep the unlocked file on your own device, and lock a copy for each person you send it to.</li>
+<li><b>Check before you send.</b> Open the downloaded file once and type the password, so you know it works.</li>
+<li><b>Restrictions are extra, not a lock.</b> "Block printing, copying and editing" asks the reader's app to switch those actions off. Well-known readers respect it, but the opening password is what actually protects the file.</li></ul>
+<p>Many online portals do not accept password-protected PDFs, so upload the unlocked copy to forms and lock only the files you email or share.</p>`,
+
   'merge-pdf': `<h2>When merging PDFs helps</h2>
 <p>Many forms have a single upload box for "supporting documents", or ask for all certificates in one file. Merging also makes it easier to email a set of documents or to keep a loan or visa file together. Add the PDFs, put them in the order the form lists them, and download one file.</p>
 <p>The pages are copied as they are, so text stays selectable and the quality does not change. The merged file is roughly the size of all the parts added together. If it ends up over the form's limit, run it through Compress PDF afterwards and enter the limit.</p>
