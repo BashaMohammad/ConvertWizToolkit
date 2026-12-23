@@ -209,15 +209,14 @@ ${HUBS[k] ? `<section class="prose about-tool">${HUBS[k]}</section>` : ''}
 <ul class="trust"><li>🔒 No uploads</li><li>⚡ Works offline</li><li>🚫 No sign-up</li><li>💯 Free forever</li></ul></section>
 <section class="cat-tiles" aria-label="Browse by category">${Object.entries(CATS).map(([k, c]) => `<a class="ct" data-c="${k}" href="/${c.slug}"><span class="em">${c.e}</span><b>${SHORT[k] === 'Calculators' ? 'Everyday' : SHORT[k]}</b><small>${TOOLS.filter(t => t.c === k).length} tools</small></a>`).join('')}</section>
 <div id="mine"></div>
-<section class="quick" aria-label="Quick answers"><h2>⚡ Quick answers</h2>${[
-  ['💼 CTC to in-hand salary', [5, 8, 10, 12, 15, 20, 25, 30].map(L => [`/${L}-lakh-ctc-in-hand-salary`, `₹${L} LPA`])],
-  ['🎓 CGPA to percentage', ['6.5', '7.0', '7.5', '8.0', '8.5', '9.0', '9.5'].map(g => [`/${g.replace('.', '-')}-cgpa-to-percentage`, `${g} CGPA`])],
-  ['🧍 Height cm ↔ feet', [[150, 'cm'], [155, 'cm'], [160, 'cm'], [165, 'cm'], [170, 'cm'], [175, 'cm'], [180, 'cm']].map(([c]) => [`/${c}-cm-in-feet`, `${c} cm`]).concat([[5, 2], [5, 4], [5, 6], [5, 8]].map(([f, i]) => [`/${f}-feet-${i}-inches-in-cm`, `${f}′${i}″`]))],
-  ['🗜️ Compress photo to KB', [10, 20, 30, 50, 100, 200].map(k => [`/compress-image-to-${k}kb`, `${k} KB`])],
-  ['📝 Exam photo & signature size', EXAMS.map(e => [`/${e.s}`, e.n])],
-].map(([h, ls]) => `<h3>${h}</h3><div class="chips" style="justify-content:flex-start">${ls.filter(([u]) => SLUGS.has(u.slice(1))).map(([u, n]) => `<a class="chip" href="${u}">${esc(n)}</a>`).join('')}</div>`).join('')}</section>
 <section data-cat="pop"><h2>🔥 Most popular</h2><div class="grid">${pop.map(card).join('')}</div></section>
 ${Object.entries(CATS).map(([k, c]) => `<section data-cat="${k}"><div class="sec-h"><h2>${c.e} ${c.name}</h2><a href="/${c.slug}">View all →</a></div><div class="grid">${TOOLS.filter(t => t.c === k).map(card).join('')}</div></section>`).join('')}
+<section class="quick" aria-label="Popular sizes and answers"><h2>⚡ Popular sizes &amp; answers</h2><div class="qa-grid">${[
+  ['📝 Exam photo & signature size', EXAMS.map(e => [`/${e.s}`, e.n]), 8],
+  ['🗜️ Compress photo to KB', [10, 20, 30, 50, 100, 200].map(k => [`/compress-image-to-${k}kb`, `${k} KB`]), 6],
+  ['📄 Compress PDF to KB', [100, 200, 300, 500, 1000].map(k => [`/compress-pdf-to-${k >= 1000 ? k / 1000 + 'mb' : k + 'kb'}`, k >= 1000 ? k / 1000 + ' MB' : k + ' KB']), 5],
+  ['💼 CTC to in-hand salary', [5, 8, 10, 12, 15, 20, 25, 30].map(L => [`/${L}-lakh-ctc-in-hand-salary`, `₹${L} LPA`]), 8],
+].map(([h, ls, n]) => { const all = ls.filter(([u]) => SLUGS.has(u.slice(1))); return `<div class="qa"><h3>${h}</h3>${chipSet(all.slice(0, n), all)}</div>`; }).join('')}</div></section>
 <section class="prose about-tool" style="margin-top:40px">${ABOUT._home}</section>
 <section style="margin-top:40px" class="two"><div class="card"><h2 style="margin-top:0">🔒 Private by design</h2><p class="muted">Images, PDFs and text are processed with your browser's own engine. Nothing is uploaded to our servers, which also makes ConvertWiz fast even on mobile data.</p></div>
 <div class="card"><h2 style="margin-top:0">📱 Install as an app</h2><p class="muted">Add ConvertWiz to your home screen from your browser menu for one-tap access. Many tools also work offline after your first visit.</p></div></section>`;
