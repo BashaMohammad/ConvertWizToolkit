@@ -361,4 +361,139 @@ ${T(['Platform', 'Limit', 'Good to know'], [
   faq: [['Does the word counter work for Hindi?', 'Yes. Words are separated by spaces, so Hindi, Tamil, Kannada and other scripts are counted correctly.'],
     ['Are spaces counted as characters?', 'The tool shows both counts. Most social media limits include spaces.']]
 }
+,
+{
+  s: 'ctc-to-in-hand-salary-explained', upd: '2026-12-23', tools: ['salary-calculator', 'income-tax-calculator'],
+  title: 'CTC vs In-Hand Salary: Why Your Take-Home Is Lower',
+  desc: 'What is inside your CTC, which parts never reach your bank account, and how to estimate monthly take-home before you accept an offer.',
+  h1: 'CTC vs In-Hand Salary: Why Your Take-Home Is Lower',
+  lead: 'An offer letter says "12 LPA", but the amount that arrives each month is much smaller. This guide explains where the difference goes, so you can read any offer with confidence.',
+  body: `
+<h2>What CTC actually means</h2>
+<p>CTC stands for cost to company. It is everything the employer spends on you in a year, not what you receive. Part of it is paid to you every month, part is paid to you once a year, and part never touches your account at all because it goes to the provident fund, insurance or gratuity.</p>
+<h2>The usual parts of a CTC</h2>
+${T(['Part', 'What it is', 'Do you get it monthly?'], [
+['Basic salary', 'The core pay. PF, gratuity and some allowances are calculated from it.', 'Yes'],
+['HRA and allowances', 'House rent and other allowances. HRA may be partly exempt from tax if you pay rent.', 'Yes'],
+['Employer PF', 'The employer&rsquo;s share of provident fund. It is saved for you but not paid out.', 'No, it goes to your PF account'],
+['Gratuity', 'A benefit paid when you leave after the qualifying period of service.', 'No'],
+['Insurance and benefits', 'Group health cover, meal cards and similar items.', 'Not as cash'],
+['Variable pay or bonus', 'Depends on company and personal performance, often paid quarterly or yearly.', 'Only if paid; may be lower than the target']])}
+<h2>What is taken out of the amount you receive</h2>
+<ul>
+<li><b>Employee PF.</b> Your own contribution to provident fund, deducted from the monthly pay. It is your money, saved for later.</li>
+<li><b>Professional tax.</b> A small state tax charged in some states.</li>
+<li><b>Income tax (TDS).</b> Your employer deducts tax every month based on your estimated yearly income and the tax regime you chose.</li>
+</ul>
+<h2>Why two people with the same CTC can take home different amounts</h2>
+<ul>
+<li>A higher share of variable pay lowers the monthly amount, because the variable part is paid later and only if targets are met.</li>
+<li>A higher basic raises PF and gratuity, which lowers the monthly cash but increases what you save.</li>
+<li>The old and new tax regimes can give different tax, depending on your deductions and rent.</li>
+</ul>
+<h2>How to estimate your take-home before you accept</h2>
+<ol>
+<li>Ask for the salary breakup, not just the CTC figure.</li>
+<li>Find out how much of the CTC is variable and how it is paid.</li>
+<li>Enter the numbers in the <a href="/salary-calculator">Salary Calculator</a>, which shows the monthly and yearly in-hand amount.</li>
+<li>Compare the tax under both regimes with the <a href="/income-tax-calculator">Income Tax Calculator</a>.</li>
+</ol>
+<p>The result is an estimate. Your payslip can differ because of the company&rsquo;s policies, the state you work in, and any declarations you submit. Please confirm important figures with your HR team.</p>`,
+  faq: [['Is in-hand salary the same as CTC divided by 12?', 'No. Dividing CTC by 12 ignores employer PF, gratuity, insurance, variable pay and tax, so the real monthly amount is lower.'],
+    ['Does the variable pay come every month?', 'Usually not. It is often paid quarterly or yearly and depends on performance, so plan your monthly budget on the fixed part.'],
+    ['Which tax regime should I choose?', 'It depends on your deductions and rent. Calculate the tax under both regimes before you declare your choice to your employer.']]
+},
+{
+  s: 'sip-vs-fd-vs-ppf', upd: '2026-12-23', tools: ['sip-calculator', 'fd-calculator', 'ppf-calculator'],
+  title: 'SIP vs FD vs PPF: How They Work and How to Compare Them',
+  desc: 'A plain comparison of SIP, fixed deposit and PPF: risk, lock-in, tax treatment and a worked example, so you can pick based on your goal.',
+  h1: 'SIP vs FD vs PPF: How to Compare Them',
+  lead: 'These three are the most common ways Indians save, and they work very differently. This guide compares them on the points that matter: risk, lock-in, tax and how the money grows.',
+  body: `
+<h2>The three in one table</h2>
+${T(['', 'SIP (mutual fund)', 'Fixed deposit', 'PPF'], [
+['What it is', 'A fixed amount invested every month in a mutual fund', 'A lump sum kept with a bank for a fixed period at a fixed rate', 'A government savings scheme with a 15-year account'],
+['Returns', 'Not fixed; they rise and fall with the market', 'Fixed when you open the deposit', 'Rate set by the government and reviewed every quarter'],
+['Risk', 'Highest of the three', 'Low', 'Very low'],
+['Lock-in', 'Depends on the fund type', 'Fixed tenure; early withdrawal usually has a penalty', '15 years, with limited partial withdrawals after the early years'],
+['Tax', 'Gains are taxed when you sell, under the rules for that fund type', 'Interest is added to your income and taxed at your slab', 'Interest and maturity are tax-free; deposit deduction applies under the old regime']])}
+<h2>A worked example</h2>
+<p>These figures come from the ConvertWiz calculators and assume the rate stays the same, which real products rarely do.</p>
+<ul>
+<li><b>SIP:</b> ₹5,000 a month at an assumed 12% a year for 10 years: you invest ₹6,00,000 and the estimate is about ₹11,61,695. Over 20 years the estimate is about ₹49,95,740 on ₹12,00,000 invested.</li>
+<li><b>FD:</b> ₹1,00,000 at 7% for 5 years with quarterly compounding grows to about ₹1,41,478.</li>
+<li><b>PPF:</b> ₹1,50,000 a year at an assumed 7.1% for 15 years gives about ₹40,68,209 on ₹22,50,000 deposited.</li>
+</ul>
+<p>The numbers are not comparable like for like, because the SIP rate is an assumption and the PPF and FD rates change over time. They show how each product behaves, not which one will win.</p>
+<h2>Which one fits which goal?</h2>
+<ul>
+<li><b>Money needed in 1–3 years</b> (fees, a deposit): an FD keeps the amount predictable.</li>
+<li><b>Long-term goals, 7 years or more</b> (retirement, a child&rsquo;s education): equity SIPs have historically had more room to grow, but with the risk of falling in value along the way.</li>
+<li><b>Safe long-term saving with tax-free interest:</b> PPF suits people who want certainty and can leave the money alone.</li>
+</ul>
+<p>Many people use more than one. Try your own numbers in the <a href="/sip-calculator">SIP</a>, <a href="/fd-calculator">FD</a> and <a href="/ppf-calculator">PPF</a> calculators. This is general information, not investment advice; a SEBI-registered adviser can look at your situation.</p>`,
+  faq: [['Is SIP safer than FD?', 'No. A SIP invests in the market, so the value can go down as well as up. An FD gives a fixed return set when you open it.'],
+    ['Can I withdraw PPF money early?', 'Partial withdrawals are allowed after a few years under the scheme rules, but the account is meant to run for 15 years.'],
+    ['Do the calculators guarantee these returns?', 'No. They show what would happen at the rate you enter. Market-linked returns are never guaranteed.']]
+},
+{
+  s: 'prepare-pdf-for-online-form', upd: '2026-12-23', tools: ['compress-pdf', 'merge-pdf', 'jpg-to-pdf'],
+  title: 'How to Prepare a PDF for an Online Form (Size, Pages, Password)',
+  desc: 'A step-by-step way to turn phone photos into one clear PDF under the portal size limit, and the checks that stop an upload from failing.',
+  h1: 'How to Prepare a PDF for an Online Form',
+  lead: 'Job, exam and admission portals often reject documents for small reasons: a file too big, pages in the wrong order, or a password they cannot open. This is the order that avoids most of those problems.',
+  body: `
+<h2>Step 1: Read the exact requirement</h2>
+<p>Note three things from the notification: the maximum size (and any minimum), the file type, and whether one combined file or separate files are wanted. Keep the notification open while you work.</p>
+<h2>Step 2: Get clear pages</h2>
+<ul>
+<li>Scan in good light, with the page flat and the whole page inside the frame.</li>
+<li>Do not use filters that darken the page; they make text harder to read after compression.</li>
+<li>If a page is sideways, fix it with <a href="/rotate-pdf">Rotate PDF</a>.</li>
+</ul>
+<h2>Step 3: Make one PDF</h2>
+<ol>
+<li>Photos of pages: join them with <a href="/jpg-to-pdf">JPG to PDF</a>.</li>
+<li>Several PDFs: combine them in the right order with <a href="/merge-pdf">Merge PDF</a>.</li>
+<li>Extra pages the form does not ask for: remove them with <a href="/split-pdf">Split PDF</a>.</li>
+</ol>
+<h2>Step 4: Reduce the size last</h2>
+<p>Compress only once, after the pages are final. Use <a href="/compress-pdf">Compress PDF</a> and type the limit from the notification. Compressing the same file repeatedly lowers the quality each time, so keep your original.</p>
+<h2>Step 5: Check before you upload</h2>
+<ul>
+<li>Open the PDF and zoom in on a signature, a stamp and the smallest text.</li>
+<li>Check the size on your phone against the limit.</li>
+<li>Use a simple file name with letters, numbers and a hyphen.</li>
+<li>If the portal cannot open locked files, remove the password with <a href="/unlock-pdf">Unlock PDF</a>. When emailing a document with your PAN or Aadhaar, add a password with <a href="/protect-pdf">Protect PDF</a> and share it separately.</li>
+</ul>
+<p>All these tools run in your browser, so your documents are not uploaded to ConvertWiz.</p>`,
+  faq: [['What if the portal says the PDF is too large even after compressing?', 'Remove pages you do not need, or scan again at a lower resolution of around 150–200 DPI, then compress.'],
+    ['Should I upload a photo or a PDF?', 'Follow the notification. If it asks for a PDF, convert your photos with JPG to PDF instead of uploading images.'],
+    ['Why does my PDF look blurry after compressing?', 'A strict size limit forces lower image quality. Scan at a sensible resolution and send only the pages needed so the limit is easier to meet.']]
+},
+{
+  s: 'cgpa-to-percentage-how-it-works', upd: '2026-12-23', tools: ['cgpa-to-percentage'],
+  title: 'CGPA to Percentage: Formulas and Why Universities Differ',
+  desc: 'How CGPA is converted to percentage, the CBSE formula with an example, and why you should always use the formula your own university or employer accepts.',
+  h1: 'CGPA to Percentage: How the Conversion Works',
+  lead: 'Many applications ask for a percentage even when your result is a CGPA. This guide shows the common formula, a worked example and the one rule that matters most: use the method your university states.',
+  body: `
+<h2>The most quoted formula</h2>
+<p>For the 10-point scale, CBSE states that the indicative percentage of marks is 9.5 times the CGPA. For example, a CGPA of 8.4 gives 8.4 × 9.5 = 79.8%.</p>
+<h2>Other universities use other rules</h2>
+<p>There is no single national formula. Some universities multiply by 10, some use a different multiplier, and some subtract a small number before multiplying. The result for the same CGPA can differ by several percentage points. The <a href="/cgpa-to-percentage">CGPA to Percentage calculator</a> lists the official formulas it knows, with the source, and also accepts your own multiplier.</p>
+<h2>How to choose the right one</h2>
+<ol>
+<li>Check your marksheet or the university website for a stated conversion formula.</li>
+<li>Check the notification you are applying to; some employers and institutes give their own rule.</li>
+<li>If neither says anything, ask the admissions or HR office which method they accept.</li>
+</ol>
+<h2>When a certificate is better than a calculation</h2>
+<p>Many universities issue an equivalence certificate that states the percentage. If an application asks for one, use it instead of your own calculation, because an official figure cannot be questioned later.</p>
+<p>The calculator gives an estimate for planning. It does not replace the formula or certificate your university provides.</p>`,
+  faq: [['What is the CBSE formula for CGPA to percentage?', 'CBSE states that the overall indicative percentage is the CGPA multiplied by 9.5.'],
+    ['Is the CGPA multiplied by 10 the same everywhere?', 'No. Some universities use it, but others use different rules, so use the one your university states.'],
+    ['Can I write the converted percentage on a job application?', 'Only if the application allows it. Where possible, attach the university&rsquo;s own conversion statement.']]
+}
+
 ];
