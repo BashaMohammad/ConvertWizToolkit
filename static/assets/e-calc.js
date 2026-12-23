@@ -3,6 +3,19 @@
   const { el, fmt, rs } = CW;
   const pct = n => fmt(n, 2) + '%';
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }; // local date (IST), not UTC
+  const locDate = k => { const d = new Date(Date.now() + k * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  // Amount in words: Indian (lakh/crore) and international (million/billion) systems, with paise
+  const AW = (() => {
+    const O = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const T = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const two = n => n < 20 ? O[n] : T[Math.floor(n / 10)] + (n % 10 ? '-' + O[n % 10] : '');
+    const three = n => { const h = Math.floor(n / 100), r = n % 100; return [h ? O[h] + ' Hundred' : '', r ? two(r) : ''].filter(Boolean).join(' '); };
+    const ind = n => { if (!n) return ''; const cr = Math.floor(n / 1e7), r = n % 1e7, l = Math.floor(r / 1e5), th = Math.floor(r % 1e5 / 1000), h = r % 1000;
+      return [cr ? ind(cr) + ' Crore' : '', l ? two(l) + ' Lakh' : '', th ? two(th) + ' Thousand' : '', h ? three(h) : ''].filter(Boolean).join(' '); };
+    const intl = n => { const S = ['', ' Thousand', ' Million', ' Billion', ' Trillion'], out = []; let i = 0; while (n > 0) { const g = n % 1000; if (g) out.unshift(three(g) + S[i]); n = Math.floor(n / 1000); i++; } return out.join(' '); };
+    return { words(amt, sys) { if (!isFinite(amt) || amt < 0 || amt >= 1e13) return ''; const c = Math.round(amt * 100), r = Math.floor(c / 100), p = c % 100;
+      return ((sys === 'intl' ? intl(r) : ind(r)) || 'Zero') + (p ? ' and ' + two(p) + ' Paise' : ''); } };
+  })();
   const L = n => { const a = Math.abs(n), s = n < 0 ? '-' : ''; return a >= 1e7 ? s + '₹' + fmt(a / 1e7, a >= 1e9 ? 0 : 2) + ' Cr' : a >= 1e5 ? s + '₹' + fmt(a / 1e5, 2) + ' L' : a >= 1e3 ? s + '₹' + fmt(a / 1e3, 1) + 'K' : s + '₹' + fmt(a, 0); };
   const NS = 'http://www.w3.org/2000/svg';
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) { const v = String(a[k]); if ((k === 'stroke' || k === 'fill') && v.startsWith('var(')) e.style[k] = v; else e.setAttribute(k, v); } return e; };
@@ -254,6 +267,106 @@
         if (d < 0) { mo--; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); } if (mo < 0) { y--; mo += 12; }
         const days = Math.round((b - a) / 864e5); let nb = new Date(b.getFullYear(), a.getMonth(), a.getDate()); if (nb < b) nb.setFullYear(nb.getFullYear() + 1);
         return { main: ['Exact age', y + ' years, ' + mo + ' months, ' + d + ' days'], rows: [['Total months', fmt(y * 12 + mo)], ['Total weeks', fmt(Math.floor(days / 7))], ['Total days', fmt(days)], ['Next birthday in', Math.round((nb - b) / 864e5) + ' days'], ['Born on a', a.toLocaleDateString('en-IN', { weekday: 'long' })]] }; } },
+    'compound-interest-calculator': {
+      f: [['p', 'Principal amount', 100000, { suf: '₹', r: [1000, 10000000, 1000] }], ['rate', 'Interest rate (p.a.)', 8, { suf: '%', r: [0.5, 30, 0.1] }], ['yrs', 'Time period', 10, { suf: 'years', r: [1, 40, 1] }],
+        ['n', 'Compounding', 4, { sel: [[1, 'Yearly'], [2, 'Half-yearly'], [4, 'Quarterly'], [12, 'Monthly'], [365, 'Daily']] }], ['add', 'Monthly deposit (optional)', 0, { suf: '₹', min: 0, hint: 'Added at the end of every month' }]],
+      c(v) {
+        const r = v.rate / 100, n = v.n, mi = Math.pow(1 + r / n, n / 12) - 1, months = Math.round(v.yrs * 12);
+        let bal = v.p, dep = v.p; const Y = [];
+        for (let m = 1; m <= months; m++) { bal = bal * (1 + mi) + v.add; dep += v.add; if (m % 12 === 0 || m === months) Y.push([Math.ceil(m / 12), dep, bal]); }
+        const si = v.p * r * v.yrs, ci = bal - dep, ins = [];
+        if (r > 0) ins.push('At ' + v.rate + '% compounded ' + ({ 1: 'yearly', 2: 'half-yearly', 4: 'quarterly', 12: 'monthly', 365: 'daily' })[n] + ', money doubles in about ' + fmt(Math.log(2) / (n * Math.log(1 + r / n)), 1) + ' years.');
+        if (!v.add) ins.push('Simple interest on the same amount would be ' + rs(si) + ', so compounding earns you ' + rs(ci - si) + ' more.');
+        if (n !== 1 && !v.add) { const y1 = v.p * Math.pow(1 + r, v.yrs); ins.push('With yearly compounding you would get ' + rs(y1) + ' – ' + rs(bal - y1) + ' less than with your choice.'); }
+        if (v.add) ins.push('Your monthly deposits add ' + rs(dep - v.p) + ' of your own money; interest adds ' + rs(ci) + '.');
+        return { main: ['Maturity amount', rs(bal)], rows: [['Total deposited', rs(dep)], ['Compound interest earned', rs(ci)], ['Effective yearly rate', pct((Math.pow(1 + r / n, n) - 1) * 100)]], bar: [['Deposited', dep, 'var(--pri)'], ['Interest', ci, '#10b981']], ins,
+          charts: [{ title: 'How your money grows', x: Y.map(y => 'Y' + y[0]), xl: 'Year ', s: [{ n: 'Value', c: '#10b981', d: Y.map(y => y[2]), area: 1 }, { n: 'Deposited', c: 'var(--pri)', d: Y.map(y => y[1]) }] }],
+          table: { title: 'Year-by-year growth', head: ['Year', 'Deposited', 'Interest so far', 'Value'], rows: Y.map(y => [y[0], rs(y[1]), rs(y[2] - y[1]), rs(y[2])]) } }; } },
+    'simple-interest-calculator': {
+      f: [['p', 'Principal amount', 50000, { suf: '₹' }], ['rate', 'Rate of interest', 9, { suf: '% per year', step: 0.05 }], ['t', 'Time', 3, { step: 'any' }], ['u', 'Time in', 'y', { sel: [['y', 'Years'], ['m', 'Months'], ['d', 'Days']] }]],
+      c(v) {
+        const T = v.u === 'm' ? v.t / 12 : v.u === 'd' ? v.t / 365 : v.t, si = v.p * v.rate * T / 100, ci = v.p * (Math.pow(1 + v.rate / 100, T) - 1);
+        const tTxt = v.u === 'y' ? fmt(v.t) : '(' + fmt(v.t) + ' ÷ ' + (v.u === 'm' ? 12 : 365) + ')';
+        const ins = ['Formula: SI = P × R × T ÷ 100 = ' + fmt(v.p) + ' × ' + fmt(v.rate) + ' × ' + tTxt + ' ÷ 100 = ₹' + fmt(si) + '.'];
+        if (T > 1) ins.push('With yearly compound interest the same amount would earn ' + rs(ci) + ' – ' + rs(ci - si) + ' more.');
+        return { main: ['Simple interest', '₹' + fmt(si)], rows: [['Principal', '₹' + fmt(v.p)], ['Total amount (P + SI)', '₹' + fmt(v.p + si)], ['Interest per year', '₹' + fmt(v.p * v.rate / 100)], ['Interest per month', '₹' + fmt(v.p * v.rate / 1200)], ['Time in years', fmt(T, 4)]], bar: [['Principal', v.p, 'var(--pri)'], ['Interest', si, '#f59e0b']], ins }; } },
+    'lumpsum-calculator': {
+      f: [['amt', 'Investment amount', 100000, { suf: '₹', r: [1000, 10000000, 1000] }], ['rate', 'Expected return (p.a.)', 12, { suf: '%', r: [1, 30, 0.5] }], ['yrs', 'Time period', 10, { suf: 'years', r: [1, 40, 1] }]],
+      c(v) {
+        const r = v.rate / 100, fv = t => v.amt * Math.pow(1 + r, t), val = fv(v.yrs), Y = Array.from({ length: v.yrs }, (_, k) => [k + 1, fv(k + 1)]), ins = [];
+        const i = r / 12, n = v.yrs * 12, sip = i ? val / (((Math.pow(1 + i, n) - 1) / i) * (1 + i)) : val / n;
+        if (r > 0) ins.push('At ' + v.rate + '% a year your money doubles in about ' + fmt(Math.log(2) / Math.log(1 + r), 1) + ' years.');
+        ins.push('To reach the same ' + rs(val) + ' with a monthly SIP you would invest about ' + rs(sip) + ' a month – ' + rs(sip * n) + ' in total.');
+        if (v.yrs > 5) ins.push('Investing 5 years later would give ' + rs(fv(v.yrs - 5)) + ' – ' + rs(val - fv(v.yrs - 5)) + ' less.');
+        return { main: ['Estimated value', rs(val)], rows: [['Amount invested', rs(v.amt)], ['Estimated returns', rs(val - v.amt)], ['Total gain', pct((val / v.amt - 1) * 100)]], bar: [['Invested', v.amt, 'var(--pri)'], ['Returns', val - v.amt, '#10b981']], ins,
+          charts: [{ title: 'How your investment grows', x: Y.map(y => 'Y' + y[0]), xl: 'Year ', s: [{ n: 'Estimated value', c: '#10b981', d: Y.map(y => y[1]), area: 1 }, { n: 'Invested', c: 'var(--pri)', d: Y.map(() => v.amt), dash: 1 }] }],
+          table: { title: 'Growth by year', head: ['Year', 'Value', 'Gain so far'], rows: Y.map(y => [y[0], rs(y[1]), rs(y[1] - v.amt)]) }, note: 'Estimate at a constant return. Mutual fund investments are subject to market risks.' }; } },
+    'salary-hike-calculator': {
+      f: [['m', 'I know the', 'pct', { sel: [['pct', 'Hike percentage'], ['rev', 'New salary (find the hike %)']] }], ['cur', 'Current CTC', 600000, { suf: '₹/year' }],
+        ['h', 'Hike', 10, { suf: '%', r: [0, 100, 0.5], show: v => v.m === 'pct' }], ['nw', 'New CTC', 690000, { suf: '₹/year', show: v => v.m === 'rev' }]],
+      c(v) {
+        if (v.cur <= 0) return { main: ['Hike', '—'], note: 'Enter your current CTC.' };
+        const nw = v.m === 'pct' ? v.cur * (1 + v.h / 100) : v.nw, inc = nw - v.cur, h = inc / v.cur * 100, ins = [];
+        ins.push('Your CTC goes up by ' + rs(inc / 12) + ' a month before tax and deductions. In-hand pay changes by a little less, because PF and income tax rise too – check it with the salary calculator.');
+        if (h >= 30) ins.push('A hike of 30% or more is typical of a job switch rather than an annual appraisal.');
+        if (h < 0) ins.push('⚠ The new salary is lower than your current CTC.');
+        return { main: [v.m === 'pct' ? 'New CTC' : 'Your hike', v.m === 'pct' ? rs(nw) : pct(h)], rows: [['Current CTC', rs(v.cur)], ['New CTC', rs(nw)], ['Hike', pct(h)], ['Increase per year', rs(inc)], ['Increase per month', rs(inc / 12)], ['New monthly CTC', rs(nw / 12)]], bar: inc > 0 ? [['Current CTC', v.cur, 'var(--pri)'], ['Increase', inc, '#10b981']] : null, ins }; } },
+    'amount-in-words': {
+      f: [['amt', 'Amount in figures', 125000.5, { suf: '₹', min: 0, step: 'any' }], ['sys', 'Number system', 'in', { sel: [['in', 'Indian – lakh, crore'], ['intl', 'International – million, billion']] }], ['sty', 'Style', 'chq', { sel: [['chq', 'Cheque – Rupees … Only'], ['plain', 'Plain words'], ['up', 'UPPER CASE (Rupees … Only)']] }]],
+      c(v) {
+        const W = AW.words(v.amt, v.sys), C = AW.words(v.amt, v.sys === 'in' ? 'intl' : 'in');
+        if (!W) return { main: ['In words', '—'], note: 'Enter an amount from 0 up to ₹10,00,000 crore.' };
+        const chq = s => 'Rupees ' + s + ' Only', out = v.sty === 'plain' ? W : v.sty === 'up' ? chq(W).toUpperCase() : chq(W);
+        const fig = n => n.toLocaleString(v.sys === 'in' ? 'en-IN' : 'en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+        return { main: ['In words', out], rows: [['In figures', '₹' + fig(Math.round(v.amt * 100) / 100)], [v.sys === 'in' ? 'International words' : 'Indian words (lakh/crore)', C], ['Cheque wording', chq(W)]],
+          ins: ['On a cheque, start the words close to the left edge, end with "Only" and draw a line through the empty space so nothing can be added.', 'The figures must match the words exactly. If they differ, banks usually return the cheque.'] }; } },
+    'date-calculator': {
+      f: [['m', 'What do you want to do?', 'diff', { sel: [['diff', 'Count days between two dates'], ['add', 'Add or subtract days']] }], ['d1', 'Start date', locDate(0), { type: 'date' }],
+        ['d2', 'End date', locDate(30), { type: 'date', show: v => v.m === 'diff' }], ['inc', 'Count the end date?', 'n', { sel: [['n', 'No (1–10 Jan = 9 days)'], ['y', 'Yes (1–10 Jan = 10 days)']], show: v => v.m === 'diff' }],
+        ['op', 'Add or subtract', 'add', { sel: [['add', 'Add days'], ['sub', 'Subtract days']], show: v => v.m === 'add' }], ['n', 'Number of days', 90, { min: 0, step: 1, show: v => v.m === 'add' }],
+        ['wk', 'Working week', '5', { sel: [['5', 'Monday–Friday'], ['6', 'Monday–Saturday']] }]],
+      c(v) {
+        const P = s => { const [y, mo, d] = String(s).split('-').map(Number); return y ? new Date(Date.UTC(y, mo - 1, d)) : null; }, D = 864e5;
+        const show = d => d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+        const work = (a, b) => { let c = 0; for (let t = a; t < b; t += D) { const w = new Date(t).getUTCDay(); if (w !== 0 && (v.wk === '6' || w !== 6)) c++; } return c; };
+        const a = P(v.d1); if (!a) return { main: ['Result', '—'], note: 'Pick a start date.' };
+        if (v.m === 'add') {
+          const k = Math.max(0, Math.round(v.n)) * (v.op === 'sub' ? -1 : 1), b = new Date(a.getTime() + k * D), lo = Math.min(a, b), hi = Math.max(a, b);
+          const doy = Math.round((b - Date.UTC(b.getUTCFullYear(), 0, 1)) / D) + 1;
+          return { main: [fmt(Math.abs(k)) + ' days ' + (k < 0 ? 'before' : 'after') + ' ' + a.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), show(b)], rows: [['Date', b.toISOString().slice(0, 10)], ['Day of the year', doy + ' of ' + (b.getUTCFullYear() % 4 === 0 && (b.getUTCFullYear() % 100 !== 0 || b.getUTCFullYear() % 400 === 0) ? 366 : 365)], ['Working days in between (' + (v.wk === '6' ? 'Mon–Sat' : 'Mon–Fri') + ')', fmt(work(lo + D, hi + D))], ['Weeks', fmt(Math.abs(k) / 7, 2)]] };
+        }
+        let b = P(v.d2); if (!b) return { main: ['Result', '—'], note: 'Pick an end date.' };
+        const neg = b < a, s = neg ? b : a, e0 = neg ? a : b, e = new Date(e0.getTime() + (v.inc === 'y' ? D : 0)), days = Math.round((e - s) / D);
+        let y = e0.getUTCFullYear() - s.getUTCFullYear(), mo = e0.getUTCMonth() - s.getUTCMonth(), d = e0.getUTCDate() - s.getUTCDate();
+        if (d < 0) { mo--; d += new Date(Date.UTC(e0.getUTCFullYear(), e0.getUTCMonth(), 0)).getUTCDate(); } if (mo < 0) { y--; mo += 12; }
+        const wd = work(s.getTime(), e.getTime()), ymd = [y && y + (y === 1 ? ' year' : ' years'), mo && mo + (mo === 1 ? ' month' : ' months'), d && d + (d === 1 ? ' day' : ' days')].filter(Boolean).join(', ') || '0 days';
+        const ins = []; if (neg) ins.push('The end date is before the start date, so the dates were swapped.');
+        ins.push('Public holidays are not removed from working days, because they differ by state and employer. Subtract them yourself.');
+        return { main: ['Days between the dates', fmt(days) + (days === 1 ? ' day' : ' days')], rows: [['In weeks', Math.floor(days / 7) + (Math.floor(days / 7) === 1 ? ' week ' : ' weeks ') + (days % 7) + (days % 7 === 1 ? ' day' : ' days')], ['In years, months, days', ymd + (v.inc === 'y' ? ' (end date not included)' : '')], ['Working days (' + (v.wk === '6' ? 'Mon–Sat' : 'Mon–Fri') + ')', fmt(wd)], ['Weekend days', fmt(days - wd)], ['Hours', fmt(days * 24)], ['From', show(s)], ['To', show(e0)]], ins }; } },
+    'hours-calculator': {
+      f: [['s', 'Start time', '09:00', { type: 'time' }], ['e', 'End time', '18:00', { type: 'time' }], ['b', 'Break', 60, { suf: 'minutes', min: 0, step: 1 }], ['days', 'Days worked (same shift)', 1, { min: 1, step: 1 }], ['rate', 'Hourly rate (optional)', 0, { suf: '₹/hour', min: 0 }]],
+      c(v) {
+        const M = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; }, a = M(v.s), z = M(v.e);
+        if (a == null || z == null) return { main: ['Hours worked', '—'], note: 'Enter a start and an end time.' };
+        const night = z <= a, span = z - a + (night ? 1440 : 0), net = Math.max(0, span - v.b), hm = m => Math.floor(m / 60) + ' h ' + Math.round(m % 60) + ' min', days = Math.max(1, Math.round(v.days)), tot = net * days;
+        const ins = []; if (night) ins.push('The end time is earlier than the start time, so the shift is counted as ending the next day.');
+        if (v.b >= span) ins.push('⚠ The break is as long as the whole shift.');
+        ins.push(hm(net) + ' is ' + fmt(net / 60, 2) + ' hours in decimal (minutes ÷ 60), the format timesheets and payroll use.');
+        const rows = [['Shift length (before break)', hm(span)], ['Decimal hours per day', fmt(net / 60, 2)], ['Total minutes per day', fmt(net)]];
+        if (days > 1) rows.push(['Total for ' + days + ' days', hm(tot) + ' (' + fmt(tot / 60, 2) + ' h)']);
+        if (v.rate > 0) rows.push(['Pay' + (days > 1 ? ' for ' + days + ' days' : ''), '₹' + fmt(tot / 60 * v.rate)]);
+        return { main: ['Hours worked' + (days > 1 ? ' per day' : ''), hm(net)], rows, ins }; } },
+    'average-calculator': {
+      f: [['x', 'Numbers (separate with commas, spaces or new lines)', '72, 85, 90, 64, 85', { type: 'text' }]],
+      c(v) {
+        const a = (String(v.x).match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        if (!a.length) return { main: ['Average', '—'], note: 'Type at least one number.' };
+        const n = a.length, sum = a.reduce((s, x) => s + x, 0), mean = sum / n, s = [...a].sort((p, q) => p - q), med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+        const cnt = {}; a.forEach(x => cnt[x] = (cnt[x] || 0) + 1); const top = Math.max(...Object.values(cnt)), modes = top > 1 ? Object.keys(cnt).filter(k => cnt[k] === top).map(Number).sort((p, q) => p - q) : [];
+        const ss = a.reduce((t, x) => t + (x - mean) ** 2, 0), f = x => fmt(x, 4), ins = [];
+        ins.push('Mean = sum ÷ count = ' + f(sum) + ' ÷ ' + n + ' = ' + f(mean) + '.');
+        if (n > 2 && med !== 0 && Math.abs(mean - med) / Math.abs(med) > 0.15) ins.push('The mean and median differ a lot, so a few very high or low values are pulling the mean. The median (' + f(med) + ') is the better "typical" value here.');
+        return { main: ['Average (mean)', f(mean)], rows: [['Count', n], ['Sum', f(sum)], ['Median', f(med)], ['Mode', modes.length ? modes.map(f).join(', ') + ' (' + top + ' times)' : 'None (no value repeats)'], ['Range', f(s[n - 1] - s[0]) + ' (' + f(s[0]) + ' to ' + f(s[n - 1]) + ')'], ['Standard deviation (population)', f(Math.sqrt(ss / n))], ['Standard deviation (sample)', n > 1 ? f(Math.sqrt(ss / (n - 1))) : '—'], ['Sorted', s.map(f).join(', ')]], ins }; } },
   };
 
   CW.calcDefs = C; CW.loans = LOANS;
@@ -265,7 +378,7 @@
     for (const k in pre) if (!q.has(k)) q.set(k, pre[k]);
     const shareUrl = () => { const u = new URL(location.href.split('?')[0].replace('/embed/', '/')); cfg.f.forEach(([id]) => u.searchParams.set(id, inputs[id].value)); return u.toString(); };
     cfg.f.forEach(([id, label, def, o]) => {
-      if (q.has(id)) { const v = q.get(id); if (o.sel ? o.sel.some(([x]) => String(x) === v) : o.type === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(v) : v !== '' && isFinite(+v)) def = o.sel ? (isNaN(+v) ? v : +v) : v; }
+      if (q.has(id)) { const v = q.get(id); if (o.sel ? o.sel.some(([x]) => String(x) === v) : o.type === 'date' ? /^\d{4}-\d{2}-\d{2}$/.test(v) : o.type === 'time' ? /^\d{2}:\d{2}$/.test(v) : o.type === 'text' ? v.length < 2000 : v !== '' && isFinite(+v)) def = o.sel ? (isNaN(+v) ? v : +v) : v; }
       let inp;
       if (o.sel) { inp = el('select', { id: 'f_' + id }, o.sel.map(([v, l]) => el('option', { value: v, selected: v === def }, l))); }
       else inp = el('input', { id: 'f_' + id, type: o.type || 'number', value: def, min: o.min ?? (o.r && o.r[0]), max: o.max, step: o.step || (o.r && o.r[2]) || 'any', inputmode: o.type ? null : 'decimal' });

@@ -109,6 +109,52 @@ module.exports = {
 <ul><li>If the form asks for a percentage and your university publishes a formula, convert with that formula and keep the circular in case you are asked.</li>
 <li>If your university says CGPA should not be converted, enter the CGPA and its scale (for example 8.1 out of 10) where the form allows it.</li>
 <li>Many employers also accept a conversion certificate from the university, which removes any doubt.</li></ul>`,
+
+  'amount-in-words': `<h2>Writing an amount on a cheque or form</h2>
+<p>Banks read the amount in words first, so it has to match the figures exactly. Indian cheques use the lakh and crore system: ₹1,50,000 is "One Lakh Fifty Thousand", not "One Hundred Fifty Thousand". Paise come last, after "and", and the line ends with "Only" so nothing can be added after it.</p>
+<ul><li>Start writing close to the left edge of the line and strike through any space left at the end.</li>
+<li>Write the figures right next to the ₹ sign, with no gap, and keep the commas in the Indian places (1,50,000).</li>
+<li>Invoices for overseas clients usually need the international wording (million, billion) – switch the number system and copy that version.</li></ul>`,
+
+  'compound-interest-calculator': `<h2>Reading the result</h2>
+<p>Compound interest is interest on interest: each time interest is added, the next period's interest is worked out on the bigger balance. That is why the yearly table grows faster towards the end, and why the time you stay invested matters more than small differences in rate.</p>
+<p>The compounding setting decides how often interest is added. Bank fixed deposits and recurring deposits in India usually compound quarterly. Choose the same frequency as your bank's terms to match its numbers. The effective yearly rate shows what the rate is worth once compounding is included.</p>
+<h2>Using the monthly deposit</h2>
+<p>Add a monthly amount to see what regular saving does on top of a lump sum. The calculator assumes each deposit is made at the end of the month and earns interest from then on. Tax on interest is not deducted, so the real amount you keep can be lower.</p>`,
+
+  'simple-interest-calculator': `<h2>Simple interest step by step</h2>
+<p>Simple interest is charged only on the original amount, so it grows by the same rupee amount every year. The formula is SI = P × R × T ÷ 100, with the time T always in years. If your problem gives months or days, the calculator converts them first (months ÷ 12, days ÷ 365) and shows the working with your own numbers, which is how answers are expected in school exams.</p>
+<h2>Where you meet it</h2>
+<ul><li>School and competitive-exam maths, where questions also ask for the rate or principal – rearrange the formula as shown in the FAQ.</li>
+<li>Some short-term personal and gold loans that charge a flat monthly interest.</li>
+<li>Comparing offers: a "flat rate" loan quoted with simple interest costs more than the same rate on a reducing balance, because interest is charged on the full amount for the whole period.</li></ul>`,
+
+  'lumpsum-calculator': `<h2>What the estimate assumes</h2>
+<p>The calculator grows your one-time investment at the same yearly rate for every year, which makes the long-term effect easy to see. Real funds go up and down, so treat the value as a rough guide, not a promise. Try a lower rate as well to see a cautious outcome.</p>
+<h2>Lumpsum and SIP together</h2>
+<p>The SIP figure shows the monthly amount you would need to reach the same value by investing regularly instead. If you have a large amount today – a bonus, maturity proceeds or a gift – a lumpsum puts all of it to work at once. If you worry about investing just before a fall, some investors keep the money in a liquid fund and move it into equity over a few months.</p>`,
+
+  'salary-hike-calculator': `<h2>Checking an appraisal or a job offer</h2>
+<p>A hike percentage is always measured against your current pay: (new − current) ÷ current × 100. Make sure both figures are on the same basis – fixed pay against fixed pay, or total CTC against total CTC. Offers that add a joining bonus or a higher variable part can look bigger than they are, because those amounts may not repeat every year.</p>
+<p>The monthly increase shown here is on CTC. What reaches your bank account rises by a little less, because your PF contribution, professional tax and income tax change with the new salary. Run both salaries through the salary calculator to compare the actual in-hand pay.</p>`,
+
+  'date-calculator': `<h2>Counting days the right way</h2>
+<p>By default the calculator counts the days between two dates the way calendars do: from 1 January to 10 January is 9 days. Many notice periods, leave applications and rent agreements count both the first and the last day; choose "count the end date" for that. Months are counted on the calendar, so 31 January to 28 February is 28 days but still one month.</p>
+<h2>Working days and holidays</h2>
+<p>Working days leave out weekends – choose Monday–Friday or Monday–Saturday to match your office or bank. Public holidays are not removed, because they change by state, company and year. Check your employer's or state government's holiday list and subtract those days for an exact count.</p>`,
+
+  'hours-calculator': `<h2>Filling in a timesheet</h2>
+<p>Enter the time you started and finished, and the total of your unpaid breaks in minutes. The result is shown in hours and minutes and in decimal hours, which is what most timesheets and payroll systems want: 7 hours 45 minutes is 7.75 hours, not 7.45.</p>
+<ul><li>If you work the same shift on several days, set the number of days to get the weekly total.</li>
+<li>For a night shift, just enter the times; if the end is earlier than the start, the shift is treated as finishing the next morning.</li>
+<li>Add an hourly rate to see your pay for the hours worked. Overtime at a higher rate is not added automatically.</li></ul>`,
+
+  'average-calculator': `<h2>Mean, median or mode?</h2>
+<p>The mean is the usual "average": add the numbers and divide by how many there are. It uses every value, so one very high or low number moves it a lot. The median is the middle value after sorting and ignores extreme values, which makes it better for things like salaries or house prices. The mode is the most common value, useful for sizes or ratings.</p>
+<h2>Tips for entering numbers</h2>
+<ul><li>Paste a column from a spreadsheet directly – new lines, commas and spaces all work as separators.</li>
+<li>Decimals and negative numbers are understood; text such as names or units is ignored.</li>
+<li>For a weighted average, such as subject marks with different credits, multiply each mark by its weight first, or use the CGPA calculator for university grades.</li></ul>`,
 };
 
 // Extra help blocks for the remaining tools (Dec 2026): units, text, developer, calculators, PDF and image helpers.
