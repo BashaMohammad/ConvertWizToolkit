@@ -110,3 +110,6 @@ module.exports = {
 <li>If your university says CGPA should not be converted, enter the CGPA and its scale (for example 8.1 out of 10) where the form allows it.</li>
 <li>Many employers also accept a conversion certificate from the university, which removes any doubt.</li></ul>`,
 };
+
+// Extra help blocks for the remaining tools (Dec 2026): units, text, developer, calculators, PDF and image helpers.
+Object.assign(module.exports, require('./about-more-1'), require('./about-more-2'));
