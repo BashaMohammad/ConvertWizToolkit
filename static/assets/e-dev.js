@@ -6,7 +6,7 @@
   const T = {
     async 'qr-code-generator'(box) {
       const kinds = { url: 'Website / text', upi: 'UPI payment', wifi: 'Wi-Fi', wa: 'WhatsApp' };
-      const kind = el('select', {}, Object.entries(kinds).map(([v, l]) => el('option', { value: v }, l)));
+      const kind = el('select', { 'aria-label': 'QR code type' }, Object.entries(kinds).map(([v, l]) => el('option', { value: v }, l)));
       const F = { url: inp('https://example.com or any text', 'https://www.convertwiz.in'), upi: inp('yourname@okaxis'), name: inp('Shop or person name'), amt: inp('Optional amount', '', 'number'), note: inp('Optional note'), ssid: inp('Network name (SSID)'), pass: inp('Password'), enc: el('select', {}, ['WPA', 'WEP', 'nopass'].map(v => el('option', { value: v }, v === 'nopass' ? 'No password' : v))), wa: inp('Number with country code, e.g. 919876543210', '', 'tel'), msg: inp('Optional pre-filled message') };
       const groups = { url: [fld('Text or URL', F.url)], upi: [fld('UPI ID', F.upi), fld('Payee name', F.name), fld('Amount (₹)', F.amt), fld('Note', F.note)], wifi: [fld('Network name', F.ssid), fld('Password', F.pass), fld('Security', F.enc)], wa: [fld('WhatsApp number', F.wa), fld('Message', F.msg)] };
       const fg = el('input', { type: 'color', value: '#111827' }), bg = el('input', { type: 'color', value: '#ffffff' }), sz = el('select', {}, [[512, '512 px'], [1024, '1024 px'], [2048, '2048 px (print)']].map(([v, l]) => el('option', { value: v }, l)));
@@ -69,7 +69,7 @@
     },
     'json-formatter'(box) {
       const a = el('textarea', { class: 'mono', placeholder: 'Paste JSON here…', spellcheck: 'false' }, '{"name":"ConvertWiz","tools":43,"free":true,"tags":["pdf","image","gst"]}'), msg = el('div');
-      const ind = el('select', {}, [['2', '2 spaces'], ['4', '4 spaces'], ['\t', 'Tab']].map(([v, l]) => el('option', { value: v }, l)));
+      const ind = el('select', { 'aria-label': 'Indentation' }, [['2', '2 spaces'], ['4', '4 spaces'], ['\t', 'Tab']].map(([v, l]) => el('option', { value: v }, l)));
       const run = min => { try { const o = JSON.parse(a.value); a.value = min ? JSON.stringify(o) : JSON.stringify(o, null, ind.value === '\t' ? '\t' : +ind.value); msg.replaceChildren(el('p', { class: 'ok' }, '✓ Valid JSON')); CW.markUsed(); }
         catch (e) { const m = e.message.match(/position (\d+)/), p = m ? +m[1] : -1; let where = ''; if (p >= 0) { const pre = a.value.slice(0, p).split('\n'); where = ' (line ' + pre.length + ', column ' + (pre.at(-1).length + 1) + ')'; a.focus(); a.setSelectionRange(p, p + 1); } msg.replaceChildren(el('p', { class: 'bad' }, '✗ ' + e.message + where)); } };
       box.append(a, el('div', { class: 'btns' }, el('button', { class: 'btn', onclick: () => run(false) }, '✨ Format'), el('button', { class: 'btn sec', onclick: () => run(true) }, 'Minify'), ind, el('button', { class: 'btn sec', onclick: () => copy(a.value) }, '📋 Copy'), el('button', { class: 'btn sec', onclick: () => download(new Blob([a.value], { type: 'application/json' }), 'data.json') }, '⬇ Save')), msg);

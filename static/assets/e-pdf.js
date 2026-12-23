@@ -52,8 +52,8 @@
     'jpg-to-pdf'(box) {
       const o = { page: 'a4', m: 20 }; const btn = el('button', { class: 'btn', disabled: true }, '🖨️ Create PDF'), msg = el('div');
       const L = sortable(it => btn.disabled = !it.length);
-      const ps = el('select', {}, [['a4', 'A4 portrait'], ['a4l', 'A4 landscape'], ['fit', 'Same as image']].map(([v, l]) => el('option', { value: v }, l))); ps.onchange = () => o.page = ps.value;
-      const mg = el('select', {}, [[20, 'Small margin'], [0, 'No margin'], [40, 'Large margin']].map(([v, l]) => el('option', { value: v }, l))); mg.onchange = () => o.m = +mg.value;
+      const ps = el('select', { 'aria-label': 'Page size' }, [['a4', 'A4 portrait'], ['a4l', 'A4 landscape'], ['fit', 'Same as image']].map(([v, l]) => el('option', { value: v }, l))); ps.onchange = () => o.page = ps.value;
+      const mg = el('select', { 'aria-label': 'Margin' }, [[20, 'Small margin'], [0, 'No margin'], [40, 'Large margin']].map(([v, l]) => el('option', { value: v }, l))); mg.onchange = () => o.m = +mg.value;
       btn.onclick = async () => { msg.replaceChildren(); busy(btn, true, 'Creating…'); try { const { PDFDocument } = await LIB(); const d = await PDFDocument.create();
         for (const f of L.get()) { let bytes = await f.arrayBuffer(), im;
           if (f.type === 'image/png') im = await d.embedPng(bytes); else if (f.type === 'image/jpeg') im = await d.embedJpg(bytes);
@@ -65,7 +65,7 @@
       box.append(el('div', { class: 'row', style: 'margin-bottom:14px' }, el('div', {}, el('label', {}, 'Page size'), ps), el('div', {}, el('label', {}, 'Margin'), mg)), CW.drop({ accept: 'image/*', multiple: true, icon: '🖼️', label: 'Drop images here or tap to choose', onFiles: L.add }), L.wrap, el('div', { class: 'btns' }, btn), msg);
     },
     'pdf-to-jpg'(box) {
-      const q = el('select', {}, [[2, 'Standard (144 DPI)'], [3, 'High (216 DPI)'], [1.4, 'Small file (≈100 DPI)']].map(([v, l]) => el('option', { value: v }, l))), list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
+      const q = el('select', { 'aria-label': 'Image quality' }, [[2, 'Standard (144 DPI)'], [3, 'High (216 DPI)'], [1.4, 'Small file (≈100 DPI)']].map(([v, l]) => el('option', { value: v }, l))), list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
       box.append(el('div', { style: 'max-width:320px;margin-bottom:14px' }, el('label', {}, 'Image quality'), q), CW.drop({ accept: 'application/pdf', icon: '📄', label: 'Choose a PDF', onFiles: async f => {
         list.replaceChildren(el('p', { class: 'muted' }, 'Rendering pages…')); all.replaceChildren(); const outs = [];
         try { const lib = await PDFJS(); const doc = await lib.getDocument({ data: new Uint8Array(await f[0].arrayBuffer()), isEvalSupported: false }).promise; list.replaceChildren();
@@ -77,7 +77,7 @@
     },
     'rotate-pdf'(box) {
       let file; let deg = 90; const msg = el('div'), btn = el('button', { class: 'btn', disabled: true }, '🔃 Rotate & download');
-      const s = el('select', {}, [[90, '90° clockwise'], [180, '180° (upside down)'], [270, '90° anti-clockwise']].map(([v, l]) => el('option', { value: v }, l))); s.onchange = () => deg = +s.value;
+      const s = el('select', { 'aria-label': 'Rotation' }, [[90, '90° clockwise'], [180, '180° (upside down)'], [270, '90° anti-clockwise']].map(([v, l]) => el('option', { value: v }, l))); s.onchange = () => deg = +s.value;
       btn.onclick = async () => { msg.replaceChildren(); busy(btn, true); try { const { PDFDocument, degrees } = await LIB(); const d = await PDFDocument.load(await file.arrayBuffer()); d.getPages().forEach(p => p.setRotation(degrees((p.getRotation().angle + deg) % 360))); download(pdfBlob(await d.save()), base(file.name) + '-rotated.pdf'); msg.append(el('p', { class: 'ok' }, '✓ Rotated ' + d.getPageCount() + ' pages')); } catch (e) { err(msg, e); } busy(btn, false); };
       box.append(el('div', { style: 'max-width:320px;margin-bottom:14px' }, el('label', {}, 'Rotation'), s), CW.drop({ accept: 'application/pdf', icon: '🔃', label: 'Choose a PDF', onFiles: f => { file = f[0]; btn.disabled = false; msg.replaceChildren(el('p', {}, '📄 ' + file.name + ' (' + size(file.size) + ')')); } }), el('div', { class: 'btns' }, btn), msg);
     },

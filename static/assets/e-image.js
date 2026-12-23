@@ -107,7 +107,7 @@
     if (slug === 'exam-photo-resizer') {
       const w = el('input', { type: 'number' }), h = el('input', { type: 'number' }), mn = el('input', { type: 'number' }), mx = el('input', { type: 'number' });
       const setP = p => { o.ex = p.slice(); [w.value, h.value, mn.value, mx.value] = p.slice(2, 6); };
-      const ps = el('select', {}, PRESETS.map(p => el('option', { value: p[0] }, p[1]))); ps.onchange = () => { setP(PRESETS.find(p => p[0] === ps.value)); go(); };
+      const ps = el('select', { 'aria-label': 'Exam preset' }, PRESETS.map(p => el('option', { value: p[0] }, p[1]))); ps.onchange = () => { setP(PRESETS.find(p => p[0] === ps.value)); go(); };
       [w, h, mn, mx].forEach((i, k) => { let t; i.onchange = () => { clearTimeout(t); if (o.ex[2 + k] === +i.value) return; o.ex[2 + k] = +i.value; ps.value = 'custom'; go(); }; i.oninput = () => { clearTimeout(t); t = setTimeout(i.onchange, 700); }; });
       setP(o.ex); ps.value = PRESETS.some(p => p[0] === o.ex[0]) ? o.ex[0] : 'custom'; // pages may pre-select a preset or a custom size via CW_PRE.ex
       opts.append(el('div', { style: 'grid-column:1/-1' }, fld(EXAM ? 'Document' : 'Preset', ps, EXAM ? 'Values from the official notification shown below. Choose the document you are uploading.' : 'Presets are common requirements. Always match the exact values in your exam notification.')), fld('Width (px)', w), fld('Height (px)', h), fld('Min size (KB)', mn), fld('Max size (KB)', mx));
@@ -238,7 +238,7 @@
     const sideCtl = (k, label) => { const sd = side[k], st = el('small', { class: 'muted' }, 'No image yet');
       return el('div', { class: 'card', style: 'padding:12px' }, el('b', {}, label), CW.drop({ accept: ACC, icon: k === 'f' ? '🪪' : '🔄', label: 'Choose ' + label.toLowerCase(), onFiles: async f => { try { sd.img = await load(f[0]); st.textContent = f[0].name; draw(); } catch (e) { CW.toast('Could not read this image'); } } }), st,
         el('div', { class: 'btns' }, el('button', { class: 'btn sm sec', type: 'button', onclick: () => { sd.rot = (sd.rot + 90) % 360; draw(); } }, '↻ Rotate'), el('button', { class: 'btn sm sec', type: 'button', onclick: () => { sd.img = null; st.textContent = 'No image yet'; draw(); } }, 'Remove')), fld('Zoom', rng(100, 200, 100, v => { sd.zoom = v / 100; draw(); }))); };
-    const lay = el('select', {}, [['stack', 'Front above back (A4 portrait)'], ['side', 'Front and back side by side']].map(([v, l]) => el('option', { value: v }, l))); lay.onchange = () => { o.lay = lay.value; draw(); };
+    const lay = el('select', { 'aria-label': 'Layout' }, [['stack', 'Front above back (A4 portrait)'], ['side', 'Front and back side by side']].map(([v, l]) => el('option', { value: v }, l))); lay.onchange = () => { o.lay = lay.value; draw(); };
     box.append(el('div', { class: 'two' }, sideCtl('f', 'Front side'), sideCtl('b', 'Back side')), el('div', { style: 'max-width:340px;margin:12px 0' }, fld('Layout', lay)), prev, acts,
       el('p', { class: 'note' }, 'Cards are placed at real size (85.6 × 54 mm). Print at 100% / “Actual size”. Images stay on your device. Where the full number is not needed, use UIDAI’s masked Aadhaar.'));
     draw();
@@ -278,7 +278,7 @@
   }
   function dpi(box) {
     const res = el('div'); let file, buf, img;
-    const sel = el('select', {}, [72, 96, 150, 200, 300, 600].map(v => el('option', { value: v, selected: v === 300 }, v + ' DPI')));
+    const sel = el('select', { 'aria-label': 'New DPI' }, [72, 96, 150, 200, 300, 600].map(v => el('option', { value: v, selected: v === 300 }, v + ' DPI')));
     function show() {
       const cur = readDPI(buf), d = cur ? cur.dpi : null, W = img.naturalWidth, H = img.naturalHeight, at = d || 72, t = +sel.value;
       res.replaceChildren(el('div', { class: 'two', style: 'margin-top:16px' },
