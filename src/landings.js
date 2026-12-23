@@ -77,6 +77,28 @@ module.exports = function landings(EXAMS) {
 <h2>Under 300 KB but still rejected? Check these</h2><ul><li><b>Each document has its own limit.</b> IMD's online application, for example, allows a category certificate PDF of max 200 KB but 10th/12th certificates of max 500 KB each. Read the limit next to each upload box.</li><li><b>The limit can be for all files together.</b> The Indian passport applicant portal SOP says “The total of all uploaded documents should be not more than 1 MB”.</li><li><b>Wrong file type.</b> Certificates usually must be PDF, while the photo and signature must be JPG/PNG (IMD: “All certificates must be in PDF format only”).</li><li><b>Password-protected PDF.</b> Bank statements and e-Aadhaar are locked; remove the password you know with <a href="/unlock-pdf">Unlock PDF</a> before uploading.</li></ul>
 <p class="src">Sources: <a href="${IMD}" rel="nofollow noopener" target="_blank">IMD – Instructions for filling the online application form (Nov 2025)</a> · <a href="${GPSP}" rel="nofollow noopener" target="_blank">Embassy of India, Bern – SOP for document uploading in Applicant Portal</a>. Checked 16 Dec 2026.</p>`;
 
+  // 100 KB / 200 KB tested-results sections (23 Dec 2026). Our own Compress PDF tool (this build, Chrome headless) on 6 sample documents we made
+  // (contents invented); sizes in KB = bytes / 1000, as the tool counts; DPI read from the output images. Raw results kept in the session log.
+  const PT = { 100: { rows: [
+      ['Phone photo of a mark sheet, 1 page', '958 KB', '98 KB (96)', '150 DPI – sharp'],
+      ['Colour scan at 300 DPI, 1 page', '408 KB', '85 KB (80)', '150 DPI – sharp'],
+      ['3 colour certificates (10th, 12th, degree)', '649 KB', '99 KB (99)', '96 DPI – readable, fine print soft'],
+      ['Typed letter from Word, 4 pages', '4 KB', 'No change needed', 'Already far below 100 KB'],
+      ['Typed form + phone photo of an ID, 2 pages', '458 KB', '98 KB (99)', '96 DPI – readable, photo grainy'],
+      ['5-page grey bank statement scan', '1,388 KB', '98 KB (98)', '60 DPI – large print readable, small print blurs']],
+    take: ['<b>One scanned page fits 100 KB comfortably</b> at 150 DPI, the same clarity as the 200 KB and 300 KB results.', '<b>Three pages is the practical limit:</b> the tool drops to 96 DPI to fit them, which is fine for certificates but softens small print.', '<b>Five pages at 100 KB costs real detail</b> (60 DPI). If a form allows 100 KB for one document, upload only the page it asks for – <a href="/split-pdf">split the PDF</a> first.'] },
+    200: { rows: [
+      ['Phone photo of a mark sheet, 1 page', '958 KB', '143 KB (136)', '150 DPI – sharp, room to spare'],
+      ['Colour scan at 300 DPI, 1 page', '408 KB', '85 KB (80)', '150 DPI – sharp'],
+      ['3 colour certificates (10th, 12th, degree)', '649 KB', '199 KB (199)', '150 DPI – clear'],
+      ['Typed letter from Word, 4 pages', '4 KB', 'No change needed', 'Already far below 200 KB'],
+      ['Typed form + phone photo of an ID, 2 pages', '458 KB', '196 KB (199)', '150 DPI – clear'],
+      ['5-page grey bank statement scan', '1,388 KB', '198 KB (198)', '96 DPI – readable']],
+    take: ['<b>Up to three scanned pages stay at full 150 DPI</b> under 200 KB – twice the detail the same files get at 100 KB.', '<b>Five pages still fit</b> at 96 DPI, enough for statements and multi-page certificates.', '<b>The tool never goes bigger than it needs to:</b> a single colour scan came out at 85 KB even with a 200 KB target, because 150 DPI is the sharpest setting it uses.'] } };
+  const pdfTest = kb => `<h2>We tested it: 6 everyday PDFs compressed to ${kb} KB</h2><p>We ran six typical upload documents through the tool above with the target set to ${kb} KB, once in colour and once with Black &amp; white ticked, and checked every page at 100% zoom.</p>` +
+    table(['Document', 'Before', `After (B&amp;W)`, 'Result'], PT[kb].rows) +
+    `<p class="note">Every result stayed below ${fmt(kb * 1000)} bytes, so it passes portals that count 1 KB as 1,000 or 1,024 bytes. Each file took under 3 seconds on a laptop. Tested 23 December 2026 on sample documents we created; your own files will give different numbers.</p><h3>What the test shows</h3><ul>${PT[kb].take.map(t => `<li>${t}</li>`).join('')}<li><b>Black &amp; white helps a little on colour pages only</b> (about 5% smaller here) – tick it when the result is just over the limit.</li></ul>`;
+
   // ---------- A2. compress PDF to N KB (the PDF engine searches for the best quality under the limit) ----------
   const PKBS = [50, 100, 150, 200, 250, 300, 500, 1000, 2000], PKB_TOP = [100, 200, 250, 500, 1000];
   for (const kb of PKBS) {
@@ -103,12 +125,15 @@ module.exports = function landings(EXAMS) {
       h1: `Compress PDF to ${K}`, nav: K,
       lead: `The target is already set to ${K}. Choose your PDF and download a file that is ${K} or smaller.`,
       answer: `<b>Under ${K}</b> means at most ${fmt(kb * 1000)} bytes. The tool first tries a lossless clean-up and only re-saves pages as images if that is not enough, choosing the highest quality that still fits.`,
-      body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>` + (kb === 300 ? PDF300 : checkFirst),
-      ...(kb === 300 ? { upd: '2026-12-16' } : {}),
+      body: `<h2>Tips for a clear ${K} PDF</h2><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>` + (kb === 300 ? PDF300 : (PT[kb] ? pdfTest(kb) : '') + checkFirst),
+      ...(kb === 300 ? { upd: '2026-12-16' } : PT[kb] ? { upd: '2026-12-23' } : {}),
       faq: [[`How do I reduce PDF size to ${K}?`, `Choose your PDF above – the ${K} target is already set – and tap Compress PDF. The tool tries a lossless clean-up first and re-saves pages as images only if needed, so you get the sharpest file under ${K}. No upload and no watermark.`],
         [`How do I compress a PDF to ${K} on mobile?`, `Open this page, tap "Choose", pick the PDF from your files and tap Compress PDF. The ${K} target is preset and the file is processed on your phone.`],
         ...(kb <= 500 ? [[`The form says “less than ${K}” – will the file pass?`, `Yes. The tool keeps the file below ${fmt(kb * 1000)} bytes (for example ${kb - 1} KB or less), so it passes portals that say “up to ${K}”, “below ${K}” or “less than ${K}”, whether they count 1 KB as 1,000 or 1,024 bytes.`]] : []),
-        [`Will the text stay readable at ${K}?`, kb <= 100 ? `For one or two scanned pages, yes – especially with black & white. Long documents may not fit in ${K}; upload only the pages you need.` : `Usually yes. If the lossless clean-up is enough, the text even stays selectable.`]],
+        [`Will the text stay readable at ${K}?`, kb <= 100 ? `For one or two scanned pages, yes – especially with black & white. Long documents may not fit in ${K}; upload only the pages you need.` : `Usually yes. If the lossless clean-up is enough, the text even stays selectable.`],
+        ...(PT[kb] ? [[`How many pages fit in a ${K} PDF?`, kb === 100 ? 'In our test, one scanned page stayed sharp (150 DPI), three pages were readable (96 DPI) and five pages lost small print (60 DPI). Typed PDFs from Word are tiny, so dozens of pages fit.' : 'In our test, up to three scanned pages stayed at full 150 DPI and five pages fit at 96 DPI. Typed PDFs from Word are tiny, so dozens of pages fit.'],
+          [`Can I compress a PDF to ${K} without losing quality?`, 'A typed PDF (from Word, a bank or a government site) usually shrinks with a lossless clean-up, so nothing changes. A scan or phone photo always loses a little detail; the tool keeps the highest resolution and quality that still fits.'],
+          [`Why is my PDF blurry after compressing to ${K}?`, `Too many pages or a very large photo for the limit. Remove pages the form does not need, crop or shrink a big photo first, or ask whether the form accepts a larger file${kb === 100 ? ' such as 200 KB' : ''}.`]] : [])],
       rel: PKBS.filter(x => x !== kb).map(x => [`/compress-pdf-to-${kbS(x)}`, kbL(x)]) });
   }
 
@@ -263,13 +288,27 @@ module.exports = function landings(EXAMS) {
     const ctc = L * 1e5, s = `${ctcSlug(L)}-ctc-in-hand-salary`;
     const n = C['salary-calculator'].c({ ...sd, ctc, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc, reg: 'old' });
     const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
+    // Depth 23 Dec 2026 (AdSense content + sprint): every figure below comes from the same calculator code, so each page's numbers are its own.
+    const num = t => +String(t).replace(/[^\d.-]/g, '') || 0, sal = o2 => C['salary-calculator'].c({ ...sd, ctc, ...o2 });
+    const nIn = num(n.main[1]), nTax = num(row(n, 'Yearly income tax'));
+    const yr = k => num(row(n, k)), pfY = Math.round(num(row(n, 'Your PF (12%)')) * 12), ptY = Math.round(num(row(n, 'Professional tax')) * 12), grossY = Math.round(num(row(n, 'Monthly gross salary')) * 12);
+    let beL = 0, beH = ctc; const oldIn = d => num(sal({ reg: 'old', ded: d }).main[1]);
+    const oldWins = oldIn(ctc) > nIn; if (oldWins) { for (let k = 0; k < 40; k++) { const m = (beL + beH) / 2; oldIn(m) > nIn ? beH = m : beL = m; } }
+    const beD = Math.ceil(beH / 5000) * 5000;
+    const hikes = [10, 20, 30].map(h => { const r = C['salary-calculator'].c({ ...sd, ctc: ctc * (1 + h / 100), reg: 'new' }), m = num(r.main[1]); return [`+${h}% → ${rs(ctc * (1 + h / 100))}`, r.main[1], `+${rs(m - nIn)} a month`]; });
+    const pct = x => fmt(x / ctc * 100, 1) + '%', hikeOK = ctc * 1.3 < 50e5; // surcharge (no marginal relief in our calc) starts at ₹50 L
+    const where = [['Employer PF (paid into your EPF account)', rs(yr('Employer PF (in CTC, yearly)')), pct(yr('Employer PF (in CTC, yearly)'))], ['Gratuity (paid after 5 years of service)', rs(yr('Gratuity (in CTC, yearly)')), pct(yr('Gratuity (in CTC, yearly)'))], ['Your PF (12%, also yours, in EPF)', rs(pfY), pct(pfY)], ['Professional tax', rs(ptY), pct(ptY)], ['Income tax (new regime)', rs(nTax), pct(nTax)], ['<b>Reaches your bank account</b>', `<b>${rs(nIn * 12)}</b>`, `<b>${pct(nIn * 12)}</b>`]];
+    const depth = `<h2>Where your ${rs(ctc)} CTC goes in a year</h2><p>CTC is what the company spends on you, not what you receive. For ${L >= 100 ? '1 crore' : L + ' LPA'}, this is how the money splits in FY 2026-27 (new regime, our default settings):</p>${table(['Part of CTC', 'Per year', 'Share of CTC'], where)}<p>So about <b>${pct(nIn * 12)}</b> of the CTC arrives as monthly salary. The two PF amounts (${rs(pfY + yr('Employer PF (in CTC, yearly)'))} a year together) are still your money: they collect interest in your EPF account and can be withdrawn under EPFO rules.</p>
+<h2>New or old tax regime at ${L >= 100 ? '1 crore' : L + ' LPA'}?</h2><p>${nTax === 0 ? `At this CTC the new regime tax is nil: taxable salary stays within the ₹12 lakh rebate limit (₹12.75 lakh with the ₹75,000 standard deduction), so the new regime is the better choice unless your employer says otherwise.` : oldWins ? `The old regime gives more in hand only if your yearly deductions (80C including your own PF, 80D, HRA exemption, home-loan interest and so on) are more than about <b>${rs(beD)}</b>. Below that, stay in the new regime.` : `The new regime wins at this CTC even with very large deductions, so the old regime rarely makes sense here.`} You choose the regime each year: tell your employer at the start of the year for TDS, and you can still change it when you file your return (salaried employees without business income).</p>
+${hikeOK ? `<h2>In-hand salary after a hike</h2>${table(['If your CTC rises by…', 'New monthly in-hand', 'Change'], hikes)}<p>A hike adds a little less to your monthly pay than the percentage suggests, because part of it goes into PF, gratuity and tax.</p>` : ''}
+<h2>How to take home more from the same CTC</h2><ul><li><b>Check the PF basis.</b> PF on the ₹25,000 wage ceiling instead of the full basic can add ${rs(Math.max(0, nIn - num(sal({ reg: 'new', pf: 'full' }).main[1])))} a month (but saves less for retirement).</li><li><b>Ask about employer NPS.</b> An employer contribution to NPS under Section 80CCD(2) is deductible in the new regime too.</li><li><b>Compare both regimes every April.</b> Use the switch in the calculator above with your real deductions.</li><li><b>Read the variable-pay line.</b> Variable pay is paid only if targets are met, and usually once or twice a year, so it is not part of the monthly figure.</li></ul>`;
     P.push({ s, fam: 'ctc', tool: 'salary-calculator', pre: { ctc }, top: CTC_TOP.includes(L),
       // SEO 16 Dec 2026 (sprint Group A): fresher packages are searched as "4.2 lpa in hand salary (per month)" / "4.2 lakh per annum in month"
       title: L >= 100 ? `${ctcName(L)} CTC In-Hand Salary: ${n.main[1]}/Month (FY 2026-27)` : L < 10 ? `${L} LPA In-Hand Salary per Month: ${n.main[1]} (FY 2026-27)` : `${L} LPA In-Hand Salary: ${n.main[1]}/Month (${L} Lakh CTC)`,
       desc: L < 10 ? `${L} LPA in hand salary is about ${n.main[1]} per month (new regime) or ${o.main[1]} (old regime). ${L} lakh per annum in month, with PF, tax and gratuity for FY 2026-27.` : `${L >= 100 ? '1 crore CTC' : L + ' LPA'} in hand = about ${n.main[1]} per month under the new regime (${o.main[1]} in the old regime). Monthly breakdown with PF, tax and gratuity for FY 2026-27.`,
       h1: L < 10 ? `${L} LPA In-Hand Salary per Month` : `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
       lead: L < 10 ? `${L} LPA in hand salary: about ${n.main[1]} a month from a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.` : `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
-      ...(L < 10 ? { upd: '2026-12-16' } : {}),
+      upd: '2026-12-23',
       answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).` + (L >= 10 && L < 100 && CTCS.includes(L / 10) ? ` Looking for <a href="/${ctcSlug(L / 10)}-ctc-in-hand-salary">${L / 10} LPA (₹${L / 10} lakh)</a> instead?` : ''),
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}
@@ -279,10 +318,14 @@ module.exports = function landings(EXAMS) {
         ['PF at 12% of full basic (no ceiling)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pf: 'full' }).main[1]],
         ['Gratuity paid outside CTC', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', gr: 'out' }).main[1]],
         ['10% variable pay (paid separately)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', vp: 10 }).main[1]],
-        ['No professional tax (e.g. Delhi)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pt: 0 }).main[1]]], 'kv')}<p>Many websites assume PF on the full basic salary. Since the EPF wage ceiling rose to ₹25,000 (September 2026), many employers deduct PF only up to that ceiling, which leaves more in hand. Check the PF line in your offer letter and set it in the calculator above.</p>`,
+        ['No professional tax (e.g. Delhi)', C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pt: 0 }).main[1]]], 'kv')}<p>Many websites assume PF on the full basic salary. Since the EPF wage ceiling rose to ₹25,000 (September 2026), many employers deduct PF only up to that ceiling, which leaves more in hand. Check the PF line in your offer letter and set it in the calculator above.</p>${depth}`,
       faq: [[`Why is my ${L >= 100 ? '1 crore' : L + ' LPA'} in-hand different on other sites?`, `Usually because of PF: some calculators take 12% of your full basic, while we use the ₹25,000 wage ceiling many employers follow. With PF on the full basic, ${rs(ctc)} gives about ${C['salary-calculator'].c({ ...sd, ctc, reg: 'new', pf: 'full' }).main[1]} a month. Variable pay and gratuity also change the figure.`],
         [`What is the in-hand salary for ${L} LPA?`, `About ${n.main[1]} a month under the new regime with the assumptions above. Variable pay, a different basic percentage or full-basic PF will change it.`],
-        [`How much tax is paid on ${L} lakh CTC?`, `About ${row(n, 'Yearly income tax')} a year in the new regime and ${row(o, 'Yearly income tax')} in the old regime with ₹1.5 lakh of deductions.`]],
+        [`How much tax is paid on ${L} lakh CTC?`, `About ${row(n, 'Yearly income tax')} a year in the new regime and ${row(o, 'Yearly income tax')} in the old regime with ₹1.5 lakh of deductions.`],
+        [`What is the gross monthly salary for ${L >= 100 ? '1 crore' : L + ' LPA'}?`, `About ${rs(grossY / 12)} a month before your PF, professional tax and income tax are deducted. The employer's PF and gratuity are part of the CTC but are not paid to you each month.`],
+        [`How much of ${L >= 100 ? '1 crore' : L + ' LPA'} reaches my bank account?`, `About ${pct(nIn * 12)} – ${rs(nIn * 12)} a year, or ${n.main[1]} a month – with our default settings in the new regime.`],
+        [`Should I choose the old regime at ${L >= 100 ? '1 crore' : L + ' LPA'}?`, nTax === 0 ? 'Usually not: the new regime tax is already nil at this CTC.' : oldWins ? `Only if your yearly deductions are above about ${rs(beD)}. Otherwise the new regime leaves more in hand.` : 'Usually not: at this CTC the new regime leaves more in hand even with large deductions.'],
+        ...(hikeOK ? [[`What will my in-hand be after a 10% hike?`, `About ${hikes[0][1]} a month on a CTC of ${rs(ctc * 1.1)}, which is ${hikes[0][2].replace('+', '')} more than now.`]] : [])],
       rel: CTCS.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
   }
 
