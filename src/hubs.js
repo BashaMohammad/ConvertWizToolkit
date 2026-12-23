@@ -3,7 +3,7 @@
 module.exports = {
   image: `<h2>Choosing the right image tool</h2>
 <p>Most image problems on Indian forms come down to three separate limits: the <b>file size</b> in KB, the <b>pixel size</b> (width × height) and the <b>file format</b>. Each has its own tool, and the order matters. Convert the format first if needed, resize to the pixel size, and compress to the KB limit last, because a photo that is resized first holds its detail much better at a small file size.</p>
-<ul><li><a href="/image-compressor">Image Compressor</a> reaches an exact limit such as 20 KB, 50 KB or 200 KB.</li>
+<ul><li><a href="/image-compressor">Image Compressor</a> reaches an exact limit, for example <a href="/compress-image-to-20kb">compress image to 20 KB</a>, <a href="/compress-image-to-50kb">compress image to 50 KB</a> or <a href="/compress-image-to-200kb">200 KB</a>.</li>
 <li><a href="/image-resizer">Image Resizer</a> sets exact pixel dimensions or a percentage.</li>
 <li><a href="/exam-photo-resizer">Exam Photo Resizer</a> meets the pixels, minimum KB and maximum KB together, and the <a href="/exam-photo-size">exam pages</a> list official sizes with a link to each notification.</li>
 <li><a href="/heic-to-jpg">HEIC</a>, <a href="/avif-to-jpg">AVIF</a>, <a href="/webp-converter">WebP</a>, <a href="/png-to-jpg">PNG</a> and <a href="/jpg-to-png">JPG</a> converters fix files that an app or portal refuses.</li></ul>
@@ -15,7 +15,10 @@ module.exports = {
 <h2>Passwords and privacy</h2>
 <p>Bank statements and salary slips often arrive locked. If you know the password, <a href="/unlock-pdf">Unlock PDF</a> removes it so the file can be uploaded. In the other direction, <a href="/protect-pdf">Protect PDF</a> adds a password before you email a document that contains your PAN, Aadhaar or account details. Share the password through a different channel, such as a phone call.</p>
 <ul><li><a href="/rotate-pdf">Rotate PDF</a> fixes sideways scans.</li>
-<li><a href="/pdf-to-jpg">PDF to JPG</a> saves each page as an image for sites that do not take PDFs.</li></ul>
+<li><a href="/pdf-to-jpg">PDF to JPG</a> saves each page as an image for sites that do not take PDFs.</li>
+<li>e-Aadhaar PDF locked? The <a href="/aadhaar-pdf-password">Aadhaar PDF password</a> page explains the format and unlocks it.</li></ul>
+<h2>Compress a PDF to an exact size</h2>
+<p>Forms state the limit in KB, so each common limit has its own page with the target already set: <a href="/compress-pdf-to-50kb">compress PDF to 50 KB</a>, <a href="/compress-pdf-to-100kb">100 KB</a>, <a href="/compress-pdf-to-150kb">150 KB</a>, <a href="/compress-pdf-to-200kb">200 KB</a>, <a href="/compress-pdf-to-250kb">250 KB</a>, <a href="/compress-pdf-to-300kb">300 KB</a>, <a href="/compress-pdf-to-500kb">500 KB</a>, <a href="/compress-pdf-to-1mb">1 MB</a> and <a href="/compress-pdf-to-2mb">2 MB</a>. Each stays below the limit in bytes, so the file passes however the portal counts KB.</p>
 <p>All PDF tools work inside your browser, so your documents stay on your device.</p>`,
 
   finance: `<h2>Money calculators that show their working</h2>

@@ -8,6 +8,8 @@
   const pdfBlob = bytes => new Blob([bytes], { type: 'application/pdf' });
   const busy = (btn, on, txt) => { btn.disabled = on; if (txt) btn.textContent = txt; };
   const err = (box, e) => box.append(e.user ? el('p', { class: 'bad' }, '⚠ ' + e.message) : /encrypt|password/i.test(e.message || e.name || '') ? el('p', { class: 'bad' }, '⚠ This PDF is password-protected. ', el('a', { href: '/unlock-pdf' }, 'Unlock it first'), ' (free, on your device), then try again.') : el('p', { class: 'bad' }, '⚠ Could not process this file: ' + e.message));
+  // "Next:" chips after a PDF is made (internal links week 1, 23 Dec 2026): the size pages forms ask for most, then Protect PDF.
+  const nextPdf = () => el('div', { class: 'chips', style: 'justify-content:flex-start;margin-top:8px' }, [['/compress-pdf-to-100kb', 'Compress PDF to 100 KB'], ['/compress-pdf-to-200kb', 'Compress PDF to 200 KB'], ['/compress-pdf-to-300kb', 'Compress PDF to 300 KB'], ['/protect-pdf', 'Protect PDF']].map(([h, t]) => el('a', { class: 'chip', href: h }, 'Next: ' + t)));
   // qpdf (WebAssembly, self-hosted) – shared by Unlock PDF and Protect PDF, loaded only when one of them is used.
   const qo = { out: [], errs: [] };
   let qP; const QPDF = () => qP || (qP = loadScript('/vendor/qpdf-wasm-0.3.1/qpdf.js').then(() => window.Module({ locateFile: () => '/vendor/qpdf-wasm-0.3.1/qpdf.wasm', print: s => qo.out.push(s), printErr: s => qo.errs.push(s) })).catch(e => { qP = null; throw e; }));
@@ -34,7 +36,7 @@
       const L = sortable(it => btn.disabled = it.length < 2);
       btn.onclick = async () => { msg.replaceChildren(); busy(btn, true, 'Merging…'); try { const { PDFDocument } = await LIB(); const out = await PDFDocument.create();
         for (const f of L.get()) { const src = await PDFDocument.load(await f.arrayBuffer()); (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p)); }
-        const b = await out.save(); download(pdfBlob(b), 'merged.pdf'); msg.append(el('p', { class: 'ok' }, '✓ Merged ' + L.get().length + ' files, ' + out.getPageCount() + ' pages, ' + size(b.length))); } catch (e) { err(msg, e); } busy(btn, false, '📑 Merge PDFs'); };
+        const b = await out.save(); download(pdfBlob(b), 'merged.pdf'); msg.append(el('p', { class: 'ok' }, '✓ Merged ' + L.get().length + ' files, ' + out.getPageCount() + ' pages, ' + size(b.length)), nextPdf()); } catch (e) { err(msg, e); } busy(btn, false, '📑 Merge PDFs'); };
       box.append(CW.drop({ accept: 'application/pdf', multiple: true, icon: '📄', label: 'Drop PDF files here or tap to choose', onFiles: L.add }), L.wrap, el('div', { class: 'btns' }, btn), msg);
     },
     'split-pdf'(box) {
@@ -59,11 +61,11 @@
           const [pw, ph] = o.page === 'a4' ? [595.28, 841.89] : o.page === 'a4l' ? [841.89, 595.28] : [im.width, im.height];
           const pg = d.addPage([pw, ph]), m = o.page === 'fit' ? 0 : o.m, s = Math.min((pw - 2 * m) / im.width, (ph - 2 * m) / im.height, o.page === 'fit' ? 1 : Infinity);
           pg.drawImage(im, { x: (pw - im.width * s) / 2, y: (ph - im.height * s) / 2, width: im.width * s, height: im.height * s }); }
-        const b = await d.save(); download(pdfBlob(b), 'images.pdf'); msg.append(el('p', { class: 'ok' }, '✓ PDF created – ' + d.getPageCount() + ' pages, ' + size(b.length))); } catch (e) { err(msg, e); } busy(btn, false, '🖨️ Create PDF'); };
+        const b = await d.save(); download(pdfBlob(b), 'images.pdf'); msg.append(el('p', { class: 'ok' }, '✓ PDF created – ' + d.getPageCount() + ' pages, ' + size(b.length)), nextPdf()); } catch (e) { err(msg, e); } busy(btn, false, '🖨️ Create PDF'); };
       box.append(el('div', { class: 'row', style: 'margin-bottom:14px' }, el('div', {}, el('label', {}, 'Page size'), ps), el('div', {}, el('label', {}, 'Margin'), mg)), CW.drop({ accept: 'image/*', multiple: true, icon: '🖼️', label: 'Drop images here or tap to choose', onFiles: L.add }), L.wrap, el('div', { class: 'btns' }, btn), msg);
     },
     'pdf-to-jpg'(box) {
-      const q = el('select', {}, [[2, 'Standard (≈150 DPI)'], [3, 'High (≈220 DPI)'], [1.4, 'Small file (≈100 DPI)']].map(([v, l]) => el('option', { value: v }, l))), list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
+      const q = el('select', {}, [[2, 'Standard (144 DPI)'], [3, 'High (216 DPI)'], [1.4, 'Small file (≈100 DPI)']].map(([v, l]) => el('option', { value: v }, l))), list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
       box.append(el('div', { style: 'max-width:320px;margin-bottom:14px' }, el('label', {}, 'Image quality'), q), CW.drop({ accept: 'application/pdf', icon: '📄', label: 'Choose a PDF', onFiles: async f => {
         list.replaceChildren(el('p', { class: 'muted' }, 'Rendering pages…')); all.replaceChildren(); const outs = [];
         try { const lib = await PDFJS(); const doc = await lib.getDocument({ data: new Uint8Array(await f[0].arrayBuffer()), isEvalSupported: false }).promise; list.replaceChildren();

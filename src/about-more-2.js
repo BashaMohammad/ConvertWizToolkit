@@ -92,14 +92,32 @@ module.exports = {
 <li><b>Reorder pages.</b> Pages are copied in the order you type them, so 3, 1, 2 puts page 3 first.</li></ul>
 <p>Pages are copied exactly as they are, so quality does not change. Everything happens in your browser.</p>`,
 
-  'pdf-to-jpg': `<h2>Choosing the quality</h2>
-<p>Each page is drawn as an image. Standard quality renders at about 150 DPI, High at about 220 DPI and Small file at about 100 DPI. For an A4 page, 150 DPI gives roughly 1240 × 1754 pixels, enough for reading on a phone or sharing on WhatsApp, while 220 DPI gives about 1819 × 2572 pixels, which is better if you plan to zoom or print.</p>
-<h2>When to use which</h2>
-<ul><li><b>Forms that accept images only.</b> Convert the page, then use the Image Compressor if the form has a size limit in KB.</li>
-<li><b>Slides and documents.</b> Use High quality, so text stays crisp after resizing.</li>
-<li><b>Sharing a single page.</b> Download that page alone rather than the full set.</li>
-<li><b>Text will no longer be selectable.</b> An image of a page cannot be searched or copied; keep the original PDF.</li></ul>
-<p>If the PDF is locked with a password, use Unlock PDF first. Conversion runs in your browser and files are not uploaded.</p>`,
+  'pdf-to-jpg': `<h2>What you get: tested sizes for real kinds of pages</h2>
+<p>To answer the two things people ask most – how many pixels and how many KB – we ran four sample A4 documents through this converter at each quality (23 December 2026, Chrome on a laptop). The pixel size is the same for every A4 page; the file size depends on what is printed on it.</p>
+<div class="scroll full"><table class="sched"><thead><tr><th>Sample page (A4)</th><th>Small</th><th>Standard</th><th>High</th></tr></thead><tbody>
+<tr><td>Pixel size (any A4 page)</td><td>833 × 1179</td><td>1191 × 1684</td><td>1786 × 2526</td></tr>
+<tr><td>Colour marksheet with photo and seal</td><td>58 KB</td><td>91 KB</td><td>182 KB</td></tr>
+<tr><td>Typed letter, full page of text</td><td>175 KB</td><td>286 KB</td><td>494 KB</td></tr>
+<tr><td>Phone-scan page (image only)</td><td>207 KB</td><td>346 KB</td><td>699 KB</td></tr>
+<tr><td>3-page typed report (per page)</td><td>226–230 KB</td><td>367–376 KB</td><td>625–637 KB</td></tr>
+</tbody></table></div>
+<p>Each conversion took under a second on the laptop; a phone takes longer for long PDFs. Two things stand out. A page full of small text gives a <b>bigger</b> JPG than a colourful page with large blocks of colour, because sharp letter edges are hard for JPEG to compress. And a scanned page is the biggest of all, because paper texture and shadows are kept as detail.</p>
+<h2>Why the sizes are what they are</h2>
+<p>A PDF measures pages in points, 72 to the inch (<a href="https://opensource.adobe.com/dc-acrobat-sdk-docs/library/interapp/IAC_API_CoordinateSystems.html" rel="noopener" target="_blank">Adobe's PDF coordinate system</a>), so an A4 page is about 595 × 842 points. Standard draws it at 2×, which is 144 DPI and 1191 × 1684 pixels – sharp enough to read on a phone or share on WhatsApp. High draws it at 3× (216 DPI) for zooming or printing; Small at 1.4× (about 101 DPI) for previews. Pages are saved as JPG at quality 90 on a white background, so transparent areas do not turn black.</p>
+<h2>When a form asks for a JPG under a KB limit</h2>
+<p>None of the test pages came out under 100 KB at Standard except the colour marksheet, so for most forms you need a second step. We took the Standard JPGs into the image compressor:</p>
+<ul><li><b>Typed letter:</b> 286 KB → 97 KB with <a href="/compress-image-to-100kb">compress image to 100 KB</a> (1012 × 1431 px), and → 48 KB with <a href="/compress-image-to-50kb">compress image to 50 KB</a> (621 × 879 px).</li>
+<li><b>Phone-scan page:</b> 346 KB → 98 KB (1012 × 1431 px) and → 49 KB (621 × 879 px).</li></ul>
+<p>The lower the limit, the fewer pixels are left, so zoom in on the smallest print, a signature and any stamp before you upload. If the portal accepts PDF as well, <a href="/compress-pdf-to-100kb">compress the PDF to 100 KB</a> instead and skip the conversion.</p>
+<h2>Common problems and fixes</h2>
+<ul><li><b>"File size too large".</b> Convert at Standard, then compress the JPG to the limit, as above. In our test even Small left text pages at 175–230 KB.</li>
+<li><b>"Image dimensions not allowed".</b> Some forms want an exact width and height in pixels; use the <a href="/image-resizer">Image Resizer</a> after converting.</li>
+<li><b>Only one page is wanted.</b> Download just that page with its own button instead of the whole set.</li>
+<li><b>The PDF asks for a password.</b> Use <a href="/unlock-pdf">Unlock PDF</a> with the password you know, then convert. For e-Aadhaar, see <a href="/aadhaar-pdf-password">the Aadhaar PDF password format</a>.</li>
+<li><b>Text cannot be copied any more.</b> That is expected – a JPG is a picture. Keep the original PDF.</li>
+<li><b>Sideways page.</b> Fix it with <a href="/rotate-pdf">Rotate PDF</a> before converting.</li></ul>
+<p>Conversion runs in your browser with pdf.js; the PDF is not uploaded.</p>
+<p class="src">Last updated: 23 December 2026</p>`,
 
   'increase-pdf-size': `<h2>Why a form wants a minimum size</h2>
 <p>Some portals reject very small PDFs to prevent blank or placeholder uploads, and ask for, say, at least 200 KB. A clear scan of a full page normally exceeds that, but a text-only PDF or a heavily compressed file can fall short. This tool adds unused padding inside the file until it reaches the minimum you type, without touching the pages, text or images.</p>
