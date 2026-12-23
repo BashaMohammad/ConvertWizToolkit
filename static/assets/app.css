@@ -225,3 +225,6 @@ input[type=range]{min-height:24px}table.sched tbody th{font-weight:inherit}
 section[data-cat]:not([data-cat=pop]),body>footer{content-visibility:auto;contain-intrinsic-size:auto 480px}
 
 .size-picks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 14px;font-size:14px}.size-picks .chip{font-size:13px;padding:4px 10px}
+/* Home (23 Dec): tools first; popular sizes & answers sit below the tool grids in a compact 2-column card */
+.quick .qa-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.quick .qa{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}.quick .qa h3{margin:0 0 4px}
