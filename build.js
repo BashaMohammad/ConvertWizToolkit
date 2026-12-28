@@ -80,7 +80,7 @@ function shell(bodyAttr, main) {
 <footer><div class="wrap"><div class="cols">
 <div><b>ConvertWiz</b>Free, fast and private online tools. Files are processed on your device.<br><br>© ${YEAR} ConvertWiz</div>
 ${Object.values(CATS).slice(0, 3).map(c => `<div><b>${c.name}</b>${TOOLS.filter(t => CATS[t.c] === c).slice(0, 6).map(t => `<a href="/${t.s}">${t.n}</a>`).join('')}</div>`).join('')}
-<div><b>Company</b><a href="/about">About</a><a href="/blog">Guides</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
+<div><b>Company</b><a href="/about">About</a><a href="/blog">Guides</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/privacy-security">Privacy &amp; security</a><a href="/terms">Terms &amp; Disclaimer</a>${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</div>
 </div></div></footer>
 <dialog id="sd" aria-label="Search tools"><input type="search" placeholder="Search ${TOOLS.length} tools… e.g. compress, GST, PDF" aria-label="Search"><ul></ul></dialog>
 <script src="${A('app.js')}" defer></script>`;
