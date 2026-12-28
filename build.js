@@ -11,9 +11,11 @@ const GUIDES = require('./src/guides');
 // These families stay on the site and keep working for visitors, but are noindex and left out of the sitemap.
 // To bring a family back to Google later, remove it from this list (best after giving its pages more unique text).
 // 21 Dec 2026 (Basha's go): kb, pdfkb and ctc are back in the index – they earned 45% of Google clicks (GSC 12–18 Dec).
-const NOINDEX_FAMS = new Set(['px', 'emi-home', 'emi-car', 'emi-personal', 'cgpa', 'cm', 'ftin']);
+// 28 Dec 2026 (Basha's "go merge"): height, CGPA and EMI-by-amount pages no longer exist; they 301 to their calculator (src/merged.js).
+const NOINDEX_FAMS = new Set(['px']);
 const indexed = l => !NOINDEX_FAMS.has(l.fam);
 const ABOUT = require('./src/about');
+const MERGED = require('./src/merged');
 const SLUGS = new Set([...LANDINGS.map(l => l.s), ...EXAMS.map(e => e.s)]);
 // Official ConvertWiz social profiles (shown in the footer and in Organization sameAs). Add new ones here.
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@Convertwiz'], ['X (Twitter)', 'https://x.com/ConvertwizApp']];
@@ -107,12 +109,12 @@ const sizePicks = slug => { const ls = LANDINGS.filter(l => l.tool === slug && (
 for (const t of TOOLS) {
   const cat = CATS[t.c], url = '/' + t.s;
   const rel = [...TOOLS.filter(x => x.c === t.c && x.s !== t.s), ...TOOLS.filter(x => x.pop && x.c !== t.c)].slice(0, 9);
-  const ld = [{ '@type': 'WebApplication', name: t.n, url: SITE + url, description: t.d, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@type': 'Organization', name: 'ConvertWiz', url: SITE }, ...(t.upd ? { dateModified: t.upd } : {}) },
+  const ld = [{ '@type': 'WebApplication', name: t.n, url: SITE + url, description: t.d, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, ...(t.upd ? { dateModified: t.upd } : {}), offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@type': 'Organization', name: 'ConvertWiz', url: SITE }, ...(t.upd ? { dateModified: t.upd } : {}) },
     crumb([['Home', '/'], [cat.name, '/' + cat.slug], [t.n, url]]), faqLd(t.f)];
   const main = `<div class="crumb"><a href="/">Home</a> › <a href="/${cat.slug}">${cat.name}</a></div>
 <div class="tool-head"><span class="tool-ico" data-c="${t.c}">${t.e}</span><div class="th-txt"><h1>${esc(t.n)}</h1><p class="lead">${esc(t.i)}</p></div><div class="head-btns"><a class="ibtn" href="https://wa.me/?text=${encodeURIComponent(t.n + ' – free on ConvertWiz: ' + SITE + url)}" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp">💬</a><button class="ibtn star" id="favBtn" aria-label="Favourite">☆</button></div></div>${t.s === 'exam-photo-resizer' ? examLinks() : ''}
 ${sizePicks(t.s)}<section class="card toolbox" id="tool" data-tool="${t.s}" data-engine="${t.g}"><noscript>Please enable JavaScript to use this tool.</noscript><p class="muted">Loading tool…</p></section>
-${ABOUT[t.s] ? `<section class="prose about-tool">${ABOUT[t.s]}</section>\n` : ''}<h2>How to use the ${esc(t.n)}</h2><ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+${ABOUT[t.s] ? `<section class="prose about-tool">${(MERGED.html[t.s] || '') + ABOUT[t.s]}</section>\n` : ''}<h2>How to use the ${esc(t.n)}</h2><ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
 <h2>Frequently asked questions</h2>${t.f.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 ${popular(t.s)}<h2>Related tools</h2><div class="grid">${rel.map(card).join('')}</div>${t.g === 'calc' ? embedBox(t) : ''}`;
   write(t.s + '.html', head({ title: t.t, desc: t.d, url, ld }) + shell(` data-tool="${t.s}"`, main) + `<script src="${A('e-' + t.g + '.js')}" defer></script></body></html>`);
@@ -345,7 +347,7 @@ write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.
   const vc = require('./vercel.json');
   // Search Console verification files must answer at their exact .html URL (no clean-URL redirect).
   const gsc = fs.readdirSync(OUT).filter(f => /^google[0-9a-f]+\.html$/.test(f)).map(f => `/${f} /${f.slice(0, -5)} 200`);
-  write('_redirects', [...gsc, ...vc.redirects.map(r => `${r.source} ${r.destination} ${r.permanent ? 301 : 302}`)].join('\n') + '\n');
+  write('_redirects', [...gsc, ...vc.redirects.map(r => `${r.source} ${r.destination} ${r.permanent ? 301 : 302}`), ...MERGED.redirects.map(([from, to]) => `${from} ${to} 301`)].join('\n') + '\n');
   const pat = s => s.replace(/\(\.\*\)\\\.(\w+)/, '*.$1').replace('(.*)', '*');
   write('_headers', vc.headers.map(h => pat(h.source) + '\n' + h.headers.map(x => `  ${x.key}: ${x.value}`).join('\n')).join('\n') + '\n');
 }
