@@ -252,7 +252,7 @@ page('about', 'About ConvertWiz', 'Who runs ConvertWiz, why it exists and how it
 <h2>My background</h2><ul><li><b>Experience:</b> 15+ years in software and cloud, from application development to team leadership and architecture.</li><li><b>Focus areas:</b> SharePoint Online, OneDrive, Power Platform, Microsoft Teams, Copilot, Azure, and migration planning and validation.</li><li><b>Credentials:</b> Microsoft-certified in Power Platform and SharePoint Online administration; B.Sc. in Computer Science.</li><li><b>Languages:</b> English, Hindi and Telugu, which is why the tools are written in plain language.</li></ul>
 <p>I add tools based on what people ask for, and I test each one myself with real files before it goes live. For tax, salary and savings calculators I follow the published rules, and I say plainly on each page that results are estimates. If something is wrong, I want to know, and I will fix it.</p>
 <h2>Your files stay on your device</h2><ul><li><b>Private:</b> images, PDFs and text are processed inside your browser and are never uploaded to our servers – we cannot see them.</li><li><b>Fast:</b> pages are lightweight and work well on mobile data; many tools also work offline after your first visit.</li><li><b>Made for India:</b> official exam photo and signature sizes, FY 2026-27 income tax, labour-code salary rules, Indian loan rates and land units.</li><li><b>Free:</b> no sign-up and no watermarks. The site is supported by advertising.</li></ul>
-<h2>How we keep the numbers right</h2><p>Exam sizes come only from the official notification or bulletin, and each exam page links to it with the date it was last checked. Tax, PF and gratuity rules are checked against government sources and updated when the rules change. Calculators give estimates, so please confirm important figures with a qualified professional. See our <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.</p>
+<h2>How we keep the numbers right</h2><p>Exam sizes come only from the official notification or bulletin, and each exam page links to it with the date it was last checked. Tax, PF and gratuity rules are checked against government sources and updated when the rules change. Calculators give estimates, so please confirm important figures with a qualified professional. See our <a href="/privacy">privacy policy</a>, <a href="/privacy-security">how your files stay on your device</a> and <a href="/terms">terms</a>.</p>
 <h2>How the site pays for itself</h2><p>ConvertWiz is free to use. We plan to show Google AdSense ads to cover hosting and the time it takes to keep the tools accurate. Ads never change a calculation or a result, and we do not sell your data, because we never receive your files in the first place.</p>
 <h2>Contact</h2><p>Found a mistake, or need a tool we don't have yet? Email <a href="mailto:support@convertwiz.in">support@convertwiz.in</a> or use the <a href="/contact">contact page</a>.</p>`);
 page('contact', 'Contact Us', 'Contact the ConvertWiz team for feedback, bug reports, corrections or tool requests.', `<p>ConvertWiz is run by one person, so your message goes straight to me. Whether it is a bug, a wrong number, a tool you would like built, or a business enquiry, I read everything.</p><p>📧 Email: <a href="mailto:support@convertwiz.in">support@convertwiz.in</a></p><p>I usually reply within 2 working days.</p>
@@ -263,8 +263,11 @@ page('pro', 'ConvertWiz Pro (coming soon)', 'ConvertWiz Pro: an ad-free experien
 <div class="pro"><h2 style="margin-top:0">✨ ConvertWiz Pro is coming</h2><p>Everything on ConvertWiz stays free. Pro will add extras for people who use our tools every day.</p></div>
 <h2>Planned Pro features</h2><ul><li>Ad-free experience on every device</li><li>Unlimited batch processing and ZIP downloads</li><li>PDF to Word, Excel and PowerPoint conversion with accurate layouts</li><li>PDF compression, OCR and e-signature</li><li>Background remover and passport photo maker with print sheets</li><li>Saved presets, history and priority support</li></ul>
 <h2>Join the waitlist</h2><p>Be the first to know when Pro launches and get an early-bird discount: <a class="btn" href="mailto:support@convertwiz.in?subject=ConvertWiz%20Pro%20waitlist&body=Please%20add%20me%20to%20the%20ConvertWiz%20Pro%20waitlist.%20The%20feature%20I%20want%20most%20is%3A%20">📩 Join the waitlist</a></p>`, true); // hidden until Pro launches: noindex, not linked, not in the sitemap
+// Policy dates are fixed: change them only when the policy text changes (health day 28 Dec 2026 – they used to show the build date)
+const PRIVACY_UPD = '28 December 2026', TERMS_UPD = '23 December 2026';
 page('privacy', 'Privacy Policy', 'How ConvertWiz handles your data: files are processed locally in your browser; we use cookies for analytics and advertising.', `
-<p><i>Last updated: ${TODAY}</i></p>
+<p><i>Last updated: ${PRIVACY_UPD}</i></p>
+<p>In short: your files are processed on your own device. For a plain-language walk-through with our own offline test, see <a href="/privacy-security">Privacy &amp; security – your files never leave your phone</a>.</p>
 <h2>Files and text you use with our tools</h2><p>Our tools run inside your web browser. Images, PDFs and text you process are <b>not uploaded</b> to our servers, and we cannot see them. The currency converter requests exchange rates from a third-party rate service, and no personal data is sent with that request.</p>
 <h2>Information stored on your device</h2><p>We store small preferences in your browser's local storage, such as dark mode, favourite tools and recently used tools. You can clear these at any time from your browser settings.</p>
 <h2>Analytics</h2><p>We use Google Analytics to understand which tools are popular and how the site performs. It collects anonymised usage data such as pages visited, device type and approximate location.</p>
@@ -278,7 +281,7 @@ page('privacy', 'Privacy Policy', 'How ConvertWiz handles your data: files are p
 <h2>Children</h2><p>ConvertWiz is not directed at children under 13, and we do not knowingly collect their personal information.</p>
 <h2>Contact</h2><p>Questions about this policy: <a href="mailto:support@convertwiz.in">support@convertwiz.in</a></p>`);
 page('terms', 'Terms of Use & Disclaimer', 'Terms of use and disclaimer for ConvertWiz online tools.', `
-<p><i>Last updated: ${TODAY}</i></p>
+<p><i>Last updated: ${TERMS_UPD}</i></p>
 <h2>Use of the tools</h2><p>ConvertWiz tools are provided free of charge, "as is", for personal and commercial use. Do not use them for unlawful purposes or to process content you do not have the right to use.</p>
 <h2>No professional advice</h2><p>Financial, tax and health calculators give estimates for general information only. They are not financial, tax, legal or medical advice. Rates and rules change, so verify important figures with official sources or a qualified professional before making decisions.</p>
 <h2>Exam and document requirements</h2><p>Photo and signature presets reflect common requirements. Always follow the exact specifications in your official notification.</p>
@@ -290,15 +293,52 @@ page('terms', 'Terms of Use & Disclaimer', 'Terms of use and disclaimer for Conv
 <h2>Availability</h2><p>We aim to keep the site available but do not promise uninterrupted service, and tools may change or be withdrawn.</p>
 <h2>Governing law</h2><p>These terms are governed by the laws of India.</p>
 <h2>Changes</h2><p>We may update these terms. Continued use of the site means you accept the current version.</p>`);
+// Privacy & security explainer (growth-research row 6a, health day 28 Dec 2026). Facts checked against the code: engines in static/assets, self-hosted
+// libraries in static/vendor, _headers, sw.js; offline test run on 28 Dec 2026 (Playwright, network switched off after the page loaded).
+page('privacy-security', 'Privacy & Security – Your Files Never Leave Your Phone', 'How ConvertWiz keeps your photos, PDFs and passwords on your own device: what runs in your browser, what the site does send, and an offline test you can repeat.', `
+<p><i>Last updated: 28 December 2026</i></p>
+<p><b>Short answer:</b> the photo, PDF and text tools run inside your browser, so your files are never uploaded to ConvertWiz or anyone else. This page explains how that works, what the site does send over the internet, and how you can check it yourself.</p>
+<h2>How the tools work without uploading</h2>
+<p>When you open a tool, your browser downloads the tool's code from www.convertwiz.in. After that, the work happens on your phone or computer:</p>
+<ul><li><b>Photos</b> (compress, resize, convert, exam photo and signature) are redrawn and re-saved with your browser's own image functions.</li>
+<li><b>PDFs</b> use open-source libraries that we host on our own site: pdf-lib for merging, splitting, rotating and compressing, pdf.js for turning pages into images, and qpdf (compiled to WebAssembly) for adding and removing passwords.</li>
+<li><b>iPhone HEIC photos</b> are decoded by the heic-to library, also hosted on our site and loaded only on the pages that need it.</li>
+<li><b>Calculators</b> (salary, tax, EMI, CGPA and the others) do their maths in the page. After you change a value, the page address is updated with your inputs so that you can copy or share the result link.</li></ul>
+<h2>Our offline test</h2>
+<p>On 28 December 2026 we opened two tools, waited for the page to load, then <b>switched the network off</b> and used them:</p>
+<ul><li><b>Compress Image to 20 KB:</b> a 5.04 MB photo came out at 19.5 KB with no network at all. The only "requests" the page made were to blob: addresses, which are files held in your browser's own memory.</li>
+<li><b>Compress PDF to 200 KB:</b> the PDF tools download their PDF library from our site the first time you choose a file, so offline it stopped with "Could not load" the library. That request asks only for the library file – it carries no part of your PDF. Once the library has loaded, the compression itself runs on your device.</li></ul>
+<p>You can repeat this on your phone: open an image tool, let it load, turn on airplane mode, then choose a photo. For a PDF tool, choose a file once while online so the library loads, then try again in airplane mode.</p>
+<h2>Passwords in Unlock PDF and Protect PDF</h2>
+<p>The password you type into <a href="/unlock-pdf">Unlock PDF</a>, <a href="/aadhaar-pdf-password">Aadhaar PDF password</a> or <a href="/protect-pdf">Protect PDF</a> is used only by the qpdf engine running in your browser. It is not stored and not sent to us. A wrong password is simply refused; the tools never try to guess or crack a password.</p>
+<h2>What the site does send</h2>
+<p>Being honest about this matters as much as the files staying local:</p>
+<ul><li><b>Page requests</b> go to our host, Cloudflare, like on any website.</li>
+<li><b>Google Analytics</b> receives usage events such as the page, the tool name, the file type you saved (for example "jpg") and the answer if you tap "Did the form accept your file?". It never receives file names, file contents or passwords. The tool events we send carry the page address without the calculator values; only when you open a calculator link that already contains values (for example one a friend shared) is that address recorded as the page visited.</li>
+<li><b>Google AdSense</b> may load ads, which use cookies as described in our <a href="/privacy">privacy policy</a>.</li>
+<li><b>The currency converter</b> asks a public exchange-rate service for today's rates. No personal data is sent with that request.</li>
+<li><b>Sharing</b> to WhatsApp happens only when you tap a share button.</li></ul>
+<h2>What stays on your device</h2>
+<ul><li>Your theme (light or dark), favourite tools, recently used tools, the last exchange rates and the date we last asked "Did the form accept your file?" are kept in your browser's local storage. Clearing site data removes them.</li>
+<li>If you share a photo or PDF to ConvertWiz from another app (Android), the file is kept in the browser's cache on your phone only until you share the next one.</li>
+<li>Files you download go to your own Downloads folder. On a shared or cyber-café computer, delete them when you are done.</li></ul>
+<h2>Security of the site itself</h2>
+<ul><li>Every page is served over HTTPS, and convertwiz.in redirects to https://www.convertwiz.in.</li>
+<li>Pages are sent with security headers that stop browsers from guessing file types and block access to the camera, microphone and location.</li>
+<li>We need no account, so there is no password of yours stored with us and nothing to leak.</li></ul>
+<h2>Is it safe for Aadhaar, PAN or salary slips?</h2>
+<p>Because the file is processed on your device, ConvertWiz never has a copy. The usual care still applies: download only from www.convertwiz.in, keep your original, and do not share sensitive documents on public groups after converting them.</p>
+<h2>Found a problem?</h2>
+<p>If you think something on the site sends more than this page says, or you find a security issue, please write to <a href="mailto:support@convertwiz.in">support@convertwiz.in</a>. We will check it and update this page.</p>`);
 write('404.html', head({ title: 'Page not found | ConvertWiz', desc: 'Page not found', url: '/404', noindex: true }) + shell('', `<section class="hero"><h1>404 – Page not found</h1><p class="lead">The page you're looking for doesn't exist or has moved. Try searching for the tool you need:</p><div class="bigsearch"><input id="q" type="search" placeholder="Search tools…" aria-label="Filter tools"></div></section><div class="grid">${TOOLS.map(card).join('')}</div>`) + '</body></html>');
 
 // ---------- machine files ----------
-const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.filter(indexed).map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/terms', '0.2']];
+const urls = [['/', '1.0'], ...Object.values(CATS).map(c => ['/' + c.slug, '0.8']), ...TOOLS.map(t => ['/' + t.s, t.pop ? '0.9' : '0.7']), ['/exam-photo-size', '0.9'], ...EXAMS.map(e => ['/' + e.s, '0.8']), ...LANDINGS.filter(indexed).map(l => ['/' + l.s, '0.6']), ['/blog', '0.5'], ...GUIDES.map(g => ['/blog/' + g.s, '0.6']), ['/about', '0.3'], ['/contact', '0.3'], ['/privacy', '0.2'], ['/privacy-security', '0.3'], ['/terms', '0.2']];
 // llms.txt: a short plain-text map of the site for AI assistants (https://llmstxt.org)
 write('llms.txt', `# ConvertWiz\n\n> Free, private online tools made for India: compress images and PDFs to an exact KB size, resize photos and signatures for exam forms (SSC, UPSC, NEET, JEE, IBPS, SBI, RRB), and calculate in-hand salary, EMI, GST and income tax. Files are processed in the browser and never uploaded. No sign-up.\n\n` +
   Object.entries(CATS).map(([k, c]) => `## ${c.name}\n\n` + TOOLS.filter(t => t.c === k).map(t => `- [${t.n}](${SITE}/${t.s}): ${t.d}`).join('\n')).join('\n\n') +
   `\n\n## Exam photo and signature sizes\n\n- [All exams](${SITE}/exam-photo-size): official sizes for every exam, with links to each notification\n` + EXAMS.map(e => `- [${e.n}](${SITE}/${e.s})`).join('\n') +
-  `\n\n## About\n\n- [About ConvertWiz](${SITE}/about)\n- [Guides](${SITE}/blog)\n- [Privacy policy](${SITE}/privacy)\n- Contact: support@convertwiz.in\n`);
+  `\n\n## About\n\n- [About ConvertWiz](${SITE}/about)\n- [Guides](${SITE}/blog)\n- [Privacy policy](${SITE}/privacy)\n- [Privacy & security – how files stay on your device](${SITE}/privacy-security)\n- Contact: support@convertwiz.in\n`);
 write('robots.txt', PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` : `User-agent: *\nDisallow: /\n`);
 // Cloudflare Pages reads _redirects and _headers; generate them from vercel.json so both hosts behave the same.
 {

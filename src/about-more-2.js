@@ -125,7 +125,7 @@ module.exports = {
 <ul><li><b>Enter the minimum from the form.</b> The result comes out just above the number, so it passes a "minimum 200 KB" check.</li>
 <li><b>Mind the maximum.</b> If the form also has an upper limit, keep your target well below it.</li>
 <li><b>Do not use this to hide a blank file.</b> A real scan of the real document is what the portal and the reviewer expect.</li>
-<li><b>Too big instead?</b> Use Compress PDF to bring a file down to a maximum.</li></ul>
+<li><b>Too big instead?</b> If you want a smaller PDF – a "PDF resize in KB" to a maximum such as 100 KB or 200 KB – use <a href="/compress-pdf">Compress PDF</a>. This tool only makes files bigger.</li></ul>
 <p>The pages look exactly the same afterwards; only the file size goes up.</p>`,
 
   'image-resizer': `<h2>Pixels, not kilobytes</h2>

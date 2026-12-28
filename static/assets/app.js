@@ -33,6 +33,8 @@
   W.addEventListener('appinstalled', () => { installEvt = null; D.querySelectorAll('.cw-install').forEach(b => b.hidden = true); track('app_installed'); });
   async function install() { if (!installEvt) return; installEvt.prompt(); const r = await installEvt.userChoice.catch(() => ({})); track('install_prompt', { outcome: r.outcome || 'unknown' }); installEvt = null; D.querySelectorAll('.cw-install').forEach(b => b.hidden = true); }
   D.addEventListener('click', e => { if (e.target.closest && e.target.closest('.cw-install')) install(); });
+  // related_tool_click: from a tool page to another page of the site (from → to, and which block the link sat in) – health day 28 Dec 2026
+  D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('main a[href^="/"]'); if (!a || !tool()) return; const to = a.getAttribute('href').split(/[?#]/)[0]; if (!to || to === location.pathname) return; const area = a.closest('#tool') ? 'tool' : a.closest('.size-picks') ? 'size_picks' : a.closest('.grid') ? 'related_grid' : a.closest('.chips,.more-chips') ? 'chips' : a.closest('.crumb') ? 'breadcrumb' : a.closest('.answer') ? 'answer' : 'text'; track('related_tool_click', { from_tool: tool(), to_page: to, link_area: area, transport_type: 'beacon' }); });
   const fb = D.querySelector('footer .cols > div'); if (fb) fb.append(el('div', { style: 'margin-top:10px' }, el('button', { class: 'btn sm sec cw-install', hidden: !installEvt }, '📲 Install app')));
   const installBtn = cls => { const b = el('button', { class: 'btn sm sec cw-install ' + (cls || ''), hidden: !installEvt }, '📲 Install app'); return b; };
   // After the first download of the day: "Did the form accept it?" – counted anonymously, no data leaves except the yes/no event
@@ -56,20 +58,27 @@
   }
   let tt;
   function toast(msg) { let t = $('.toast'); if (!t) { t = el('div', { class: 'toast' }); D.body.append(t); } t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
-  async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied ✓'); resultUsed(); } catch (e) { toast('Copy failed'); } }
+  async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied ✓'); track('copy_result', { tool: tool() }); resultUsed(); } catch (e) { toast('Copy failed'); } }
   function tool() { return D.body.dataset.tool || ''; }
   let used = false;
-  function track(name, params) { try { W.gtag && W.gtag('event', name, params || {}); } catch (e) {} }
-  function markUsed() { if (!used && tool()) { used = true; track('tool_use', { tool: tool() }); watchResult(); } }
+  function track(name, params) { try { if (!W.gtag) return; const p = Object.assign({}, params || {}); const box = D.getElementById('tool'); if (box && box.dataset.engine && !p.tool_category) p.tool_category = box.dataset.engine; p.page_location = location.origin + location.pathname; W.gtag('event', name, p); } catch (e) {} }
+  // size of the chosen file, in buckets only (never names or contents) – health day 28 Dec 2026
+  let sizeBucket = '';
+  const bucket = b => b < 102400 ? 'under_100kb' : b < 1048576 ? '100kb_1mb' : b < 5242880 ? '1_5mb' : b < 20971520 ? '5_20mb' : 'over_20mb';
+  function markUsed() { if (!used && tool()) { used = true; track('tool_use', sizeBucket ? { tool: tool(), file_size_bucket: sizeBucket } : { tool: tool() }); watchResult(); watchErrors(); } }
+  // tool_error: an error message (.bad) appeared in the tool – sent once per error kind per page, as a category only (messages can contain file names)
+  const errSent = {};
+  function errKind(t) { return /password|encrypt/i.test(t) ? 'password' : /could not load|network|offline|fetch/i.test(t) ? 'load_failed' : /too (large|big)|over the|exceeds|limit/i.test(t) ? 'too_large' : /not (a|look like)|valid|unsupported|cannot (open|read)|could not (read|process|open)/i.test(t) ? 'unreadable_file' : 'other'; }
+  function watchErrors() { const box = D.getElementById('tool'); if (!box || !W.MutationObserver) return; new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; const b = n.matches('.bad') ? n : n.querySelector('.bad'); if (!b) continue; const k = errKind(b.textContent || ''); if (errSent[k]) continue; errSent[k] = 1; track('tool_error', { tool: tool(), error_type: k }); } }).observe(box, { childList: true, subtree: true }); }
   // tool_used: the tool produced a result after the visitor interacted (first change inside the tool area, a copy or a download) – once per page
   let resulted = false, mo;
-  function resultUsed() { if (resulted || !tool()) return; resulted = true; if (mo) mo.disconnect(); track('tool_used', { tool: tool() }); }
+  function resultUsed() { if (resulted || !tool()) return; resulted = true; if (mo) mo.disconnect(); track('tool_used', sizeBucket ? { tool: tool(), file_size_bucket: sizeBucket } : { tool: tool() }); }
   function watchResult() { const box = D.getElementById('tool'); if (!box || resulted || !W.MutationObserver) return; let t; const R = '.res,.ok,.kv,.stats,.big,.btns,img,canvas'; const inR = n => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest(R) && !e.closest('.bad')); }; const has = n => n && n.nodeType === 1 && !n.closest('.bad') && (n.matches(R) || !!n.querySelector(R)); mo = new MutationObserver(ms => { if (ms.some(m => inR(m.target) || [...m.addedNodes].some(has))) { clearTimeout(t); t = setTimeout(resultUsed, 400); } }); mo.observe(box, { childList: true, subtree: true, characterData: true }); }
   // generic file drop zone
   function drop(opts) {
     const inp = el('input', { type: 'file', accept: opts.accept || '*/*', multiple: !!opts.multiple, hidden: true });
     const z = el('div', { class: 'drop', tabindex: 0, role: 'button' }, el('div', { style: 'font-size:34px' }, opts.icon || '📂'), el('b', {}, opts.label || 'Drop files here or tap to choose'), el('small', {}, opts.hint || 'Files stay on your device'), inp);
-    const go = files => { files = [...files]; if (files.length) { markUsed(); opts.onFiles(opts.multiple ? files : [files[0]]); } inp.value = ''; };
+    const go = files => { files = [...files]; if (files.length) { sizeBucket = bucket(files.reduce((a, f) => a + (f.size || 0), 0)); markUsed(); opts.onFiles(opts.multiple ? files : [files[0]]); } inp.value = ''; };
     z.onclick = () => inp.click(); z.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } };
     inp.onchange = () => go(inp.files);
     z.ondragover = e => { e.preventDefault(); z.classList.add('on'); };
