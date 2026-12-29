@@ -144,7 +144,8 @@ module.exports = {
 <ul><li><b>Transparency is replaced by white.</b> JPG cannot store transparent areas, so logos with see-through backgrounds will get a white background.</li>
 <li><b>Sharp text may soften slightly.</b> Compression can blur thin lines; raise the quality for screenshots of text.</li>
 <li><b>Convert once.</b> Each JPG save loses a little detail, so work from the original PNG each time.</li>
-<li><b>Several files.</b> Add them together and download the converted set.</li></ul>`,
+<li><b>Several files.</b> Add them together and download the converted set.</li></ul>
+<p>Other formats too (WebP, AVIF, BMP, JFIF)? The <a href="/image-converter">Image Converter</a> takes them all and gives a ZIP for up to 10 files.</p>`,
 
   'jpg-to-png': `<h2>What this conversion does and does not do</h2>
 <p>Converting to PNG stores the image without further lossy compression, so no extra quality is lost after the conversion. It cannot bring back detail that the original JPG already threw away, and photos usually get larger, sometimes several times larger.</p>
@@ -159,7 +160,7 @@ module.exports = {
 <h2>Two directions</h2>
 <ul><li><b>To WebP.</b> Convert photos for your own website to cut loading time. Keep the original JPG as a backup.</li>
 <li><b>From WebP.</b> Choose JPG or PNG as the output to get a file that every form and editor accepts. Pick PNG if you need to keep transparent areas.</li></ul>
-<p>Test the result at the size it will be shown. If the picture looks blocky, raise the quality a little.</p>`,
+<p>Test the result at the size it will be shown. If the picture looks blocky, raise the quality a little. For ICO, PDF or other input formats, use the <a href="/image-converter">Image Converter</a>.</p>`,
 
   'avif-to-jpg': `<h2>Why you end up with AVIF files</h2>
 <p>AVIF is a newer image format that gives smaller files than JPG at similar quality, so many sites now serve it. When you save such an image, you may get a .avif file that older editors, WhatsApp on some devices and government upload forms do not accept. Converting to JPG makes it usable everywhere.</p>
@@ -168,7 +169,7 @@ module.exports = {
 <li><b>Transparent areas turn white,</b> because JPG cannot store transparency.</li>
 <li><b>Original stays unchanged.</b> The AVIF file remains as you saved it.</li>
 <li><b>Several files at once.</b> Drop them together and use Download all.</li></ul>
-<p>Conversion happens in your browser, so images are not uploaded.</p>`,
+<p>Conversion happens in your browser, so images are not uploaded. Saved a .jfif file instead? Use <a href="/jfif-to-jpg">JFIF to JPG</a>; for any other format, the <a href="/image-converter">Image Converter</a>.</p>`,
 
   'dpi-checker': `<h2>DPI is a label, not quality</h2>
 <p>DPI (dots per inch) is stored in an image file and tells a printer how large to print it. The number of pixels is what decides sharpness. A 2400 × 3000 pixel image at 300 DPI prints at 8 × 10 inches; the same pixels at 150 DPI would print at 16 × 20 inches, but less sharp. This tool reads the stored value, shows the print size, and lets you set a new DPI without altering a single pixel.</p>

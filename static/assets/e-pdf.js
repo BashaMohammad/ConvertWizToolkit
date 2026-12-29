@@ -49,7 +49,7 @@
         msg.append(el('p', { class: 'ok' }, '✓ Done – ' + idx.length + (idx.length === 1 ? ' page extracted' : ' pages extracted'))); } catch (e) { err(msg, e); } busy(btn, false, '✂️ Split'); };
       box.append(CW.drop({ accept: 'application/pdf', icon: '✂️', label: 'Choose a PDF to split', onFiles: async f => { file = f[0]; msg.replaceChildren(); try { const { PDFDocument } = await LIB(); n = (await PDFDocument.load(await file.arrayBuffer())).getPageCount(); info.replaceChildren(el('b', {}, file.name), ' – ' + n + ' pages, ' + size(file.size)); rng.value = '1-' + Math.min(n, 3); ctl.hidden = false; } catch (e) { err(msg, e); box.append(msg); } } }), ctl);
     },
-    'jpg-to-pdf'(box) {
+    'jpg-to-pdf'(box, png) {
       const o = { page: 'a4', m: 20 }; const btn = el('button', { class: 'btn', disabled: true }, '🖨️ Create PDF'), msg = el('div');
       const L = sortable(it => btn.disabled = !it.length);
       const ps = el('select', { 'aria-label': 'Page size' }, [['a4', 'A4 portrait'], ['a4l', 'A4 landscape'], ['fit', 'Same as image']].map(([v, l]) => el('option', { value: v }, l))); ps.onchange = () => o.page = ps.value;
@@ -61,8 +61,8 @@
           const [pw, ph] = o.page === 'a4' ? [595.28, 841.89] : o.page === 'a4l' ? [841.89, 595.28] : [im.width, im.height];
           const pg = d.addPage([pw, ph]), m = o.page === 'fit' ? 0 : o.m, s = Math.min((pw - 2 * m) / im.width, (ph - 2 * m) / im.height, o.page === 'fit' ? 1 : Infinity);
           pg.drawImage(im, { x: (pw - im.width * s) / 2, y: (ph - im.height * s) / 2, width: im.width * s, height: im.height * s }); }
-        const b = await d.save(); download(pdfBlob(b), 'images.pdf'); msg.append(el('p', { class: 'ok' }, '✓ PDF created – ' + d.getPageCount() + ' pages, ' + size(b.length)), nextPdf()); } catch (e) { err(msg, e); } busy(btn, false, '🖨️ Create PDF'); };
-      box.append(el('div', { class: 'row', style: 'margin-bottom:14px' }, el('div', {}, el('label', {}, 'Page size'), ps), el('div', {}, el('label', {}, 'Margin'), mg)), CW.drop({ accept: 'image/*', multiple: true, icon: '🖼️', label: 'Drop images here or tap to choose', onFiles: L.add }), L.wrap, el('div', { class: 'btns' }, btn), msg);
+        const b = await d.save(); download(pdfBlob(b), png ? 'png-images.pdf' : 'images.pdf'); msg.append(el('p', { class: 'ok' }, '✓ PDF created – ' + d.getPageCount() + ' pages, ' + size(b.length)), nextPdf()); } catch (e) { err(msg, e); } busy(btn, false, '🖨️ Create PDF'); };
+      box.append(el('div', { class: 'row', style: 'margin-bottom:14px' }, el('div', {}, el('label', {}, 'Page size'), ps), el('div', {}, el('label', {}, 'Margin'), mg)), CW.drop({ accept: png ? 'image/png,.png,image/*' : 'image/*', multiple: true, icon: '🖼️', label: png ? 'Drop PNG images here or tap to choose' : 'Drop images here or tap to choose', hint: png ? 'PNG screenshots, scans or graphics • JPG works too • files never leave your device' : undefined, onFiles: L.add }), L.wrap, el('div', { class: 'btns' }, btn), msg);
     },
     'pdf-to-jpg'(box) {
       const q = el('select', { 'aria-label': 'Image quality' }, [[2, 'Standard (144 DPI)'], [3, 'High (216 DPI)'], [1.4, 'Small file (≈100 DPI)']].map(([v, l]) => el('option', { value: v }, l))), list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
@@ -267,12 +267,14 @@
         msg.replaceChildren(el('div', { class: 'res' }, el('div', { class: 'big' }, el('small', {}, ok ? 'Compressed PDF' : 'Smallest possible'), size(b.length)),
           el('table', { class: 'kv' }, el('tbody', {}, [['Original', size(file.size)], ['Reduced by', Math.max(0, Math.round((1 - b.length / file.size) * 100)) + '%'], ['Method', raster ? 'Pages re-saved as images at ' + dpi + ' DPI, ' + Math.round(q * 100) + '% quality' + (st.gray ? ', black & white' : '') : 'Lossless clean-up (text still selectable)']].map(([a, v]) => el('tr', {}, el('td', {}, a), el('td', {}, v))))),
           el('p', { class: ok ? 'ok small' : 'bad small' }, ok ? '✓ Under ' + st.kb + ' KB – ready to upload.' : '⚠ This is the smallest we could make it while keeping pages readable. Try black & white, split the PDF, or remove pages you do not need.'),
-          raster ? el('p', { class: 'muted small' }, 'Pages were saved as images, so text can no longer be selected or searched. This is normal for scanned documents and is accepted by upload portals.') : '', acts));
+          raster ? el('p', { class: 'muted small' }, 'Pages were saved as images, so text can no longer be selected or searched. This is normal for scanned documents and is accepted by upload portals.') : '', acts,
+          el('div', { class: 'chips', style: 'justify-content:flex-start;margin-top:8px' }, [['/protect-pdf', 'Protect PDF'], ['/merge-pdf', 'Merge PDF']].map(([h, t]) => el('a', { class: 'chip', href: h }, 'Next: ' + t)))));
         busy(btn, false, '🗜️ Compress PDF'); CW.track('compress_pdf', { raster, kb: st.kb });
       }
     };
     function toGray(c) { const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) { const g = a[i] * .299 + a[i + 1] * .587 + a[i + 2] * .114; a[i] = a[i + 1] = a[i + 2] = g; } x.putImageData(d, 0, 0); }
     box.append(opts, CW.drop({ accept: 'application/pdf', icon: '🗜️', label: 'Choose a PDF to compress', onFiles: async f => { file = f[0]; btn.disabled = false; msg.replaceChildren(); info.replaceChildren(el('p', {}, '📄 ' + file.name + ' – ' + size(file.size))); } }), info, el('div', { class: 'btns' }, btn), msg);
   };
+  T['png-to-pdf'] = box => T['jpg-to-pdf'](box, true); // same engine; PNG pages are embedded losslessly
   CW.tools.pdf = (box, slug) => T[slug](box);
 })();

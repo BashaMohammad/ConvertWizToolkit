@@ -57,7 +57,8 @@ module.exports = {
 <h2>For a clearer result</h2>
 <ul><li>Take the photo in daylight, straight from above, with the document filling the frame.</li>
 <li>Crop away the table or floor around the paper before converting; it makes the page cleaner and the file smaller.</li>
-<li>If the form has a size limit, compress the finished PDF with Compress PDF rather than lowering the photo quality first.</li></ul>`,
+<li>If the form has a size limit, compress the finished PDF with Compress PDF rather than lowering the photo quality first.</li></ul>
+<p>Screenshots and scans saved as PNG? <a href="/png-to-pdf">PNG to PDF</a> keeps them sharp. Photos in HEIC, WebP or another format can also go straight into one PDF with the <a href="/image-converter">Image Converter</a>.</p>`,
 
   'heic-to-jpg': `<h2>What HEIC is and why it causes trouble</h2>
 <p>Recent iPhones save photos as HEIC (also called HEIF). It keeps good quality in about half the space of a JPG, which is why Apple uses it. The problem appears when the photo leaves the iPhone: many Windows PCs, older Android phones and most government and exam portals cannot open it, and an upload box may simply ignore the file.</p>
@@ -112,4 +113,4 @@ module.exports = {
 };
 
 // Extra help blocks for the remaining tools (Dec 2026): units, text, developer, calculators, PDF and image helpers.
-Object.assign(module.exports, require('./about-more-1'), require('./about-more-2'));
+Object.assign(module.exports, require('./about-more-1'), require('./about-more-2'), require('./about-more-3'));

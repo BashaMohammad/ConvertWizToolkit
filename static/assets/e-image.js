@@ -1,14 +1,47 @@
 /* Image engine: everything runs on <canvas> in the browser */
 (function () {
   const { el, fmt, size, download } = CW;
-  const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }, OEXT = { ...EXT, 'image/x-icon': 'ico', 'application/pdf': 'pdf' };
   const base = n => n.replace(/\.[^.]+$/, '');
   const loadImg = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Unsupported image')); i.src = URL.createObjectURL(f); });
   // iPhone HEIC/HEIF: Safari opens it natively; other browsers get libheif (heic-to, loaded only when needed).
   const isHeic = f => /image\/hei[cf]/i.test(f.type || '') || /\.(heic|heif)$/i.test(f.name || '');
   const load = async f => { try { return await loadImg(f); } catch (e) { if (!isHeic(f)) throw e; await CW.loadScript('/vendor/heic-to-1.6.7/heic-to.js'); return loadImg(await window.HeicTo({ blob: f, type: 'image/png' })); } };
-  const ACC = 'image/*,.heic,.heif,.avif';
+  const ACC = 'image/*,.heic,.heif,.avif,.jfif,.jpe,.bmp,.ico,.svg';
   const enc = (cv, type, q) => new Promise(ok => cv.toBlob(ok, type, q));
+  // A real JPEG starts with FF D8 FF, whatever its name (.jpeg, .jfif, .jpe) – those files only need a .jpg name, not a re-encode.
+  const isJpeg = async f => { const b = new Uint8Array(await f.slice(0, 3).arrayBuffer()); return b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF; };
+  // ICO (favicon) with 16, 32, 48 and 256 px PNG images inside; the picture is centred on a transparent square.
+  async function toIco(img) {
+    const S = [16, 32, 48, 256], pngs = [];
+    for (const n of S) { const cv = el('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), k = Math.min(n / img.naturalWidth, n / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k; x.imageSmoothingQuality = 'high'; x.drawImage(img, (n - w) / 2, (n - h) / 2, w, h); pngs.push(new Uint8Array(await (await enc(cv, 'image/png')).arrayBuffer())); }
+    const head = new DataView(new ArrayBuffer(6 + 16 * S.length)); head.setUint16(2, 1, true); head.setUint16(4, S.length, true);
+    let off = 6 + 16 * S.length; S.forEach((n, i) => { const e = 6 + 16 * i; head.setUint8(e, n % 256); head.setUint8(e + 1, n % 256); head.setUint16(e + 4, 1, true); head.setUint16(e + 6, 32, true); head.setUint32(e + 8, pngs[i].length, true); head.setUint32(e + 12, off, true); off += pngs[i].length; });
+    return new Blob([head.buffer, ...pngs], { type: 'image/x-icon' });
+  }
+  // ZIP (stored, no compression – the images are already compressed), so "Download all" is one file on a phone.
+  let crcT; const crc32 = u => { if (!crcT) { crcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crcT[n] = c >>> 0; } } let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function zip(items) {
+    const parts = [], cen = [], te = new TextEncoder(), seen = {}; let off = 0;
+    const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF;
+    for (const [b, n0] of items) {
+      let n = n0; if (seen[n]) { n = n0.replace(/(\.[^.]+)?$/, '-' + (++seen[n0]) + '$1'); } else seen[n] = 1;
+      const data = new Uint8Array(await b.arrayBuffer()), name = te.encode(n), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+      parts.push(h.buffer, name, data); cen.push(c.buffer, name); off += 30 + name.length + data.length;
+    }
+    const cs = cen.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, items.length, true); e.setUint16(10, items.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, e.buffer], { type: 'application/zip' });
+  }
+  // One A4 PDF from JPEG pages (each image on its own page, turned to landscape when the image is wider than tall)
+  async function toPdf(pages) {
+    await CW.loadScript('/vendor/pdf-lib-1.17.1/pdf-lib.min.js'); const d = await window.PDFLib.PDFDocument.create();
+    for (const b of pages) { const im = await d.embedJpg(new Uint8Array(await b.arrayBuffer())), [pw, ph] = im.width > im.height ? [841.89, 595.28] : [595.28, 841.89], m = 20, s = Math.min((pw - 2 * m) / im.width, (ph - 2 * m) / im.height, 1);
+      d.addPage([pw, ph]).drawImage(im, { x: (pw - im.width * s) / 2, y: (ph - im.height * s) / 2, width: im.width * s, height: im.height * s }); }
+    return new Blob([await d.save()], { type: 'application/pdf' });
+  }
+  const MAXF = 10; // free batch limit (Basha, 15 Dec 2026)
   function draw(img, w, h, bg, crop) {
     const cv = el('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); const x = cv.getContext('2d');
     if (bg) { x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height); }
@@ -91,12 +124,14 @@
     if (slug === 'dpi-checker') return dpi(box);
     if (slug === 'passport-photo-maker') return passport(box);
     if (slug === 'aadhaar-pan-print') return idprint(box);
-    const o = { type: { 'jpg-to-png': 'image/png', 'png-to-jpg': 'image/jpeg', 'webp-converter': 'image/webp', 'heic-to-jpg': 'image/jpeg', 'avif-to-jpg': 'image/jpeg', 'image-compressor': 'image/jpeg', 'exam-photo-resizer': 'image/jpeg' }[slug] || 'same', q: .9, kb: 0, w: 1200, h: 0, pct: 50, mode: 'px', lock: true, ex: PRESETS[0], ...(window.CW_PRE || {}) };
+    const o = { type: { 'jpg-to-png': 'image/png', 'png-to-jpg': 'image/jpeg', 'webp-converter': 'image/webp', 'heic-to-jpg': 'image/jpeg', 'avif-to-jpg': 'image/jpeg', 'jfif-to-jpg': 'image/jpeg', 'image-converter': 'image/jpeg', 'image-compressor': 'image/jpeg', 'exam-photo-resizer': 'image/jpeg' }[slug] || 'same', q: .9, kb: 0, w: 1200, h: 0, pct: 50, mode: 'px', lock: true, ex: PRESETS[0], ...(slug === 'jfif-to-jpg' || slug === 'image-converter' ? { rename: true, q: .92 } : {}), ...(window.CW_PRE || {}) };
+    const conv = slug === 'image-converter';
     const opts = el('div', { class: 'row', style: 'margin-bottom:14px' });
     const fmtSel = (list) => fld('Output format', seg(list, o.type, v => { o.type = v; go(); }));
     const qual = () => { const r = el('input', { type: 'range', min: 10, max: 100, value: o.q * 100 }), l = el('b', {}, Math.round(o.q * 100) + '%'); r.oninput = () => { l.textContent = r.value + '%'; o.q = r.value / 100; }; r.onchange = go; return fld('Quality: ', el('div', {}, l, r)); };
     const num = (k, label, suf) => { const i = el('input', { type: 'number', value: o[k] || '', min: 0, placeholder: k === 'kb' ? 'optional' : 'auto' }); let t; i.onchange = () => { clearTimeout(t); o[k] = +i.value || 0; if (k === 'w' && o.lock) o.h = 0; if (k === 'h' && o.lock) o.w = 0; go(); }; i.oninput = () => { clearTimeout(t); t = setTimeout(i.onchange, 700); }; return fld(label, el('div', { class: 'inp-suf' }, i, el('span', {}, suf))); };
-    if (slug === 'png-to-jpg' || slug === 'heic-to-jpg' || slug === 'avif-to-jpg') opts.append(qual());
+    if (slug === 'png-to-jpg' || slug === 'heic-to-jpg' || slug === 'avif-to-jpg' || slug === 'jfif-to-jpg') opts.append(qual());
+    if (conv) opts.append(fmtSel([['image/jpeg', 'JPG'], ['image/png', 'PNG'], ['image/webp', 'WebP'], ['image/x-icon', 'ICO'], ['application/pdf', 'PDF']]), qual());
     if (slug === 'webp-converter') opts.append(fmtSel([['image/webp', 'WebP'], ['image/jpeg', 'JPG'], ['image/png', 'PNG']]), qual());
     if (slug === 'image-compressor') opts.append(fmtSel([['image/jpeg', 'JPG'], ['image/webp', 'WebP']]), qual(), num('kb', 'Target max size', 'KB'));
     if (slug === 'image-resizer') {
@@ -124,9 +159,13 @@
         fld('Extras (optional)', el('div', {}, cb('Clean up signature – whiten grey paper and shadows', 'clean', cleanBox), cleanBox, cb('Add name & date below the photo', 'nd', ndBox), ndBox),
           'Add name & date only if your notification asks for it – many exams reject photos with text on them.')));
     }
-    const list = el('div', { class: 'files' }), all = el('div', { class: 'btns' });
+    const list = el('div', { class: 'files' }), all = el('div', { class: 'btns' }), note = el('div');
     let files = [], outs = [], seq = 0, lastKey = '';
-    box.append(opts, CW.drop({ accept: ACC, multiple: true, icon: '🖼️', label: 'Drop images here or tap to choose', hint: (slug === 'heic-to-jpg' ? 'HEIC/HEIF photos from iPhone' : slug === 'avif-to-jpg' ? 'AVIF images' : 'JPG, PNG, WebP, HEIC, AVIF') + ' • batch supported • files never leave your device', onFiles: f => { files = files.concat(f); go(); } }), list, all);
+    const hint = conv ? 'JPG, JPEG, JFIF, PNG, WebP, HEIC, AVIF, BMP, GIF, ICO, SVG • up to ' + MAXF + ' files at a time • files never leave your device'
+      : (slug === 'heic-to-jpg' ? 'HEIC/HEIF photos from iPhone' : slug === 'avif-to-jpg' ? 'AVIF images' : slug === 'jfif-to-jpg' ? 'JFIF, JPE or JPEG files' : 'JPG, PNG, WebP, HEIC, AVIF') + ' • batch supported • files never leave your device';
+    box.append(opts, CW.drop({ accept: ACC, multiple: true, icon: '🖼️', label: 'Drop images here or tap to choose', hint, onFiles: f => {
+      note.replaceChildren(); if (conv && files.length + f.length > MAXF) { const n = Math.max(0, MAXF - files.length); note.append(el('p', { class: 'muted small' }, 'Up to ' + MAXF + ' files at a time: ' + (n ? 'the first ' + n + ' were added' : 'no more files were added') + '. Download these, tap Clear, then add the next ones.')); f = f.slice(0, n); }
+      files = files.concat(f); go(); } }), note, list, all);
     async function go() {
       if (!files.length) return;
       const key = JSON.stringify(o) + '|' + files.map(f => f.name + f.size).join(','); if (key === lastKey) return; lastKey = key;
@@ -135,7 +174,9 @@
         if (run !== seq) return;
         const row = el('div', { class: 'fi' }, el('div', { class: 'nm' }, el('b', {}, f.name), el('small', {}, 'Processing…'))); list.append(row);
         try {
-          const img = await load(f); let W = img.naturalWidth, H = img.naturalHeight, type = o.type === 'same' ? (EXT[f.type] ? f.type : 'image/png') : o.type, r, crop = false, bg = type === 'image/jpeg' ? '#fff' : null;
+          const img = await load(f); let W = img.naturalWidth, H = img.naturalHeight, type = o.type === 'same' ? (EXT[f.type] ? f.type : 'image/png') : o.type, r, crop = false, bg = type === 'image/jpeg' || type === 'application/pdf' ? '#fff' : null;
+          if (!W || !H) { W = H = 1024; } // an SVG without a set size
+          else if (/svg/.test(f.type) && Math.max(W, H) < 1024) { const k = 1024 / Math.max(W, H); W *= k; H *= k; } // vector: draw it large, not at the 150 px default
           if (slug === 'image-resizer') { if (o.mode === 'pct') { W *= o.pct / 100; H *= o.pct / 100; } else if (o.w && o.h && !o.lock) { W = o.w; H = o.h; } else if (o.w) { H = H * o.w / W; W = o.w; } else if (o.h) { W = W * o.h / H; H = o.h; } }
           if (slug === 'exam-photo-resizer') { let src = o.clean ? cleanSig(img, o.thr) : img; W = o.ex[2]; H = o.ex[3]; crop = !o.ex[6]; if (o.ex[6]) { const s = Math.min(1, W / src.naturalWidth, H / src.naturalHeight); W = src.naturalWidth * s; H = src.naturalHeight * s; }
             if (o.nd && (o.name || o.date)) { src = nameDate(src, W, H, o.name, o.date); crop = false; }
@@ -144,25 +185,36 @@
             if (o.ex[7]) r.blob = setDPI(await r.blob.arrayBuffer(), o.ex[7]);
             if (r.blob.size < KBMIN(o.ex[4]) && KBMIN(o.ex[4]) <= KBMAX(o.ex[5])) { r.blob = await padJpeg(r.blob, KBMIN(o.ex[4]) + 512); r.padded = true; } }
           else if (slug === 'image-compressor' && o.kb) r = await fit(img, W, H, type, KBMAX(o.kb), bg);
-          else if (o.rename && f.type === 'image/jpeg') r = { blob: f.slice(0, f.size, 'image/jpeg'), w: W, h: H, renamed: true }; // JPEG → .jpg: same bytes, new name
+          else if (o.rename && type === 'image/jpeg' && await isJpeg(f)) r = { blob: f.slice(0, f.size, 'image/jpeg'), w: W, h: H, renamed: true }; // JPEG/JFIF → .jpg: same bytes, new name
+          else if (type === 'image/x-icon') r = { blob: await toIco(img), w: 256, h: 256 };
+          else if (type === 'application/pdf') { const cv = draw(img, W, H, bg); r = { blob: await enc(cv, 'image/jpeg', o.q), w: cv.width, h: cv.height }; }
           else { const cv = draw(img, W, H, bg); r = { blob: await enc(cv, type, o.q), w: cv.width, h: cv.height }; }
           if (run !== seq) return;
           if (slug === 'image-compressor' && r.blob.size >= f.size && EXT[f.type]) { r = { blob: f, w: img.naturalWidth, h: img.naturalHeight, kept: true }; }
-          const name = (EXAM && slug === 'exam-photo-resizer' ? o.ex[0] + '-' : '') + base(f.name) + (slug === 'image-resizer' || slug === 'exam-photo-resizer' ? '-' + r.w + 'x' + r.h : '') + '.' + EXT[r.blob.type];
+          const pdfPage = type === 'application/pdf', name = (EXAM && slug === 'exam-photo-resizer' ? o.ex[0] + '-' : '') + base(f.name) + (slug === 'image-resizer' || slug === 'exam-photo-resizer' ? '-' + r.w + 'x' + r.h : '') + '.' + OEXT[r.blob.type];
           outs.push([r.blob, name]);
           const diff = (1 - r.blob.size / f.size) * 100, thumb = el('img', { src: URL.createObjectURL(r.blob), alt: '' });
           let msg = size(f.size) + ' → ' + size(r.blob.size) + ' • ' + r.w + '×' + r.h;
           let cls = diff >= 0 ? 'ok' : 'muted';
           if (slug === 'exam-photo-resizer') { const b = r.blob.size; if (b > KBMAX(o.ex[5])) { msg += ' • still above the maximum – try smaller pixel dimensions'; cls = 'bad'; } else if (b < KBMIN(o.ex[4])) { msg += ' • below the minimum KB – use a clearer or larger original'; cls = 'bad'; } else { msg += ' • ✓ within ' + o.ex[4] + '–' + o.ex[5] + ' KB' + (r.padded ? ' (size raised to meet the minimum; image unchanged)' : ''); cls = 'ok'; } }
+          else if (pdfPage) { msg = size(f.size) + ' • ' + r.w + '×' + r.h + ' • page ' + outs.length + ' of the PDF'; cls = 'ok'; }
           else if (r.renamed) { msg += ' • saved as .jpg – same picture, no quality lost'; cls = 'ok'; }
+          else if (type === 'image/x-icon') { msg = size(f.size) + ' → ' + size(r.blob.size) + ' • ICO with 16, 32, 48 and 256 px icons'; cls = 'ok'; }
+          else if (slug === 'jfif-to-jpg') { msg += ' • not a JPEG inside – converted to JPG'; cls = 'ok'; }
+          else if (conv) { msg += ' • ' + (r.blob.type === f.type ? (diff >= 0 ? fmt(diff, 0) + '% smaller' : fmt(-diff, 0) + '% larger') : 'converted to ' + OEXT[r.blob.type].toUpperCase()); cls = 'ok'; }
           else if (r.kept) { msg += ' • already well compressed – original kept'; cls = 'ok'; }
           else if (slug === 'image-compressor' || slug === 'png-to-jpg' || slug === 'webp-converter' || slug === 'heic-to-jpg' || slug === 'avif-to-jpg') msg += ' • ' + (!EXT[f.type] ? 'converted to ' + EXT[r.blob.type].toUpperCase() : diff >= 0 ? (diff >= 99.5 ? fmt(Math.min(Math.floor(diff * 10) / 10, 99.9), 1) : fmt(diff, 0)) + '% smaller' : fmt(-diff, 0) + '% larger');
-          row.replaceChildren(thumb, el('div', { class: 'nm' }, el('b', {}, name), el('small', { class: cls }, msg)), el('button', { class: 'btn sm', onclick: () => download(r.blob, name) }, '⬇ Download'), CW.canShareFile(r.blob, name) ? el('button', { class: 'btn sm sec', title: 'Share', onclick: () => CW.shareFile(r.blob, name) }, '📤') : '');
+          row.replaceChildren(type === 'image/x-icon' ? el('img', { src: URL.createObjectURL(f), alt: '' }) : thumb, el('div', { class: 'nm' }, el('b', {}, pdfPage ? f.name : name), el('small', { class: cls }, msg)), pdfPage ? '' : el('button', { class: 'btn sm', onclick: () => download(r.blob, name) }, '⬇ Download'), !pdfPage && CW.canShareFile(r.blob, name) ? el('button', { class: 'btn sm sec', title: 'Share', onclick: () => CW.shareFile(r.blob, name) }, '📤') : '');
         } catch (e) { row.replaceChildren(el('div', { class: 'nm' }, el('b', {}, f.name), el('small', { class: 'bad' }, 'Could not read this image. The file may be damaged or in an unsupported format; try saving it as JPG or PNG first.'))); }
       }
       if (run !== seq) return;
-      if (outs.length > 1) all.append(el('button', { class: 'btn', onclick: async () => { for (const [b, n] of outs) { download(b, n); await new Promise(r => setTimeout(r, 400)); } } }, '⬇ Download all (' + outs.length + ')'));
-      all.append(el('button', { class: 'btn sec', onclick: () => { files = []; outs = []; lastKey = ''; seq++; list.replaceChildren(); all.replaceChildren(); } }, 'Clear'));
+      if (conv && o.type === 'application/pdf' && outs.length) {
+        try { const pdf = await toPdf(outs.map(x => x[0])); if (run !== seq) return; const pn = (files.length === 1 ? base(files[0].name) : 'images') + '.pdf';
+          all.append(el('p', { class: 'ok', style: 'flex-basis:100%;margin:0' }, '✓ PDF ready – ' + outs.length + (outs.length > 1 ? ' pages' : ' page') + ' on A4, ' + size(pdf.size)), el('button', { class: 'btn', onclick: () => download(pdf, pn) }, '⬇ Download PDF'), CW.canShareFile(pdf, pn) ? el('button', { class: 'btn sec', onclick: () => CW.shareFile(pdf, pn) }, '📤 Share') : '');
+        } catch (e) { all.append(el('p', { class: 'bad' }, 'Could not build the PDF on this device. Try fewer or smaller images, or use JPG to PDF.')); }
+      } else if (conv && outs.length > 1) all.append(el('button', { class: 'btn', onclick: async () => download(await zip(outs), 'convertwiz-images.zip') }, '⬇ Download all as ZIP (' + outs.length + ')'));
+      else if (outs.length > 1) all.append(el('button', { class: 'btn', onclick: async () => { for (const [b, n] of outs) { download(b, n); await new Promise(r => setTimeout(r, 400)); } } }, '⬇ Download all (' + outs.length + ')'));
+      all.append(el('button', { class: 'btn sec', onclick: () => { files = []; outs = []; lastKey = ''; seq++; list.replaceChildren(); all.replaceChildren(); note.replaceChildren(); } }, 'Clear'));
     }
   };
 
