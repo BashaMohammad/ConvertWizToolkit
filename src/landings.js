@@ -2,6 +2,7 @@
 // numbers computed at build time with the SAME calculator code the browser runs (static/assets/e-calc.js).
 // Rule: only add a page family when every page gives a genuinely useful, specific answer.
 const vm = require('vm'), fs = require('fs'), path = require('path');
+const MERGED = require('./merged'); // merged pages add their 301s and calculator-page charts here
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 const fmt = (n, d) => !isFinite(n) ? '—' : d != null ? new Intl.NumberFormat('en-IN', { maximumFractionDigits: d }).format(n) : inr.format(n);
@@ -32,7 +33,10 @@ module.exports = function landings(EXAMS) {
   const KBS = [5, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 150, 200, 250, 300, 400, 500, 1000, 2000];
   const KB_TOP = [10, 20, 30, 50, 100, 200, 500, 1000];
   const kbL = kb => kb >= 1000 ? `${kb / 1000} MB` : `${kb} KB`, kbS = kb => kb >= 1000 ? `${kb / 1000}mb` : `${kb}kb`;
-  for (const kb of KBS) {
+  // 1 Jan 2027 (AdSense, Basha's "Prepare the fix"): only the 8 common sizes keep their own page. Every other size 301s to the
+  // nearest kept size below it (its result still fits the asked limit), or to the Image Compressor when none is smaller.
+  for (const kb of KBS.filter(x => !KB_TOP.includes(x))) { const lower = KB_TOP.filter(x => x < kb).pop(); MERGED.redirects.push([`/compress-image-to-${kbS(kb)}`, lower ? `/compress-image-to-${kbS(lower)}` : '/image-compressor']); }
+  for (const kb of KB_TOP) {
     const uses = items.filter(i => i.max === kb), K = kbL(kb);
     const offPx = i => i.w && i.h && !/our preset/i.test(i.spec || ''); // pixel size stated by the notification itself
     const s = `compress-image-to-${kbS(kb)}`;
@@ -58,7 +62,7 @@ module.exports = function landings(EXAMS) {
         [`Can I compress several photos to ${K} at once?`, `Yes. Select or drop several images – each one is compressed to ${K} or less, and "Download all" saves them one after another.`],
         [`Does it work with iPhone (HEIC) photos?`, `Yes. HEIC photos are converted to JPG and compressed to ${K} in one step.`],
         [`Are my photos uploaded to a server?`, `No. Compression runs inside your browser, so your photos never leave your phone or computer.`]],
-      rel: KBS.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
+      rel: KB_TOP.filter(x => x !== kb).map(x => [`/compress-image-to-${kbS(x)}`, kbL(x)]) });
   }
 
   // 300 KB information-gain section (SEO 16 Dec 2026). Test data: our own Compress PDF tool on 6 sample documents we made
@@ -174,7 +178,7 @@ module.exports = function landings(EXAMS) {
     h1: 'Reduce Image Size in KB', nav: 'Reduce in KB',
     lead: 'Type the KB limit your form asks for (50 KB is filled in), choose your photos and download JPGs that fit. Everything runs on your device.',
     answer: '<b>Enter the maximum size in KB</b> in the "Target max size" box. The tool keeps the highest JPG quality that stays under that limit and only shrinks the picture if quality alone is not enough.',
-    body: `<h2>Pick a size</h2><p>Each page below has the target already set:</p>${kbChips([10, 20, 30, 50, 100, 200, 500, 1000])}<details class="more-chips"><summary>All sizes</summary>${kbChips(KBS)}</details>
+    body: `<h2>Pick a size</h2><p>Each page below has the target already set:</p>${kbChips(KB_TOP)}<p>For any other limit, such as 25 or 45 KB, type it in the "Target max size" box above.</p>
 <h2>Common photo limits in Indian exam forms</h2>${limitsTable(photos, 'Photo')}<p class="src">From each exam's official notification. Where a notification gives only centimetres or a KB range, the pixel size is the one our resizer uses. For a size range (minimum and maximum), use the <a href="/exam-photo-resizer">Exam Photo &amp; Signature Resizer</a>.</p>
 <h2>KB, MB and pixels – what is the difference?</h2><ul><li><b>KB and MB are file size.</b> 1 MB = 1,000 KB (<a href="/mb-to-kb">or 1,024</a>). A phone photo is usually 2–5 MB, so a 50 KB limit means making it about 50–100 times smaller.</li><li><b>Pixels are picture size</b> (width × height). A form may ask for both, such as 200 × 230 px and 20–50 KB.</li><li>Fewer pixels make small KB limits easy: resize first, then compress, and the photo stays sharp.</li></ul>
 <h2>How to reduce image size in KB on your phone</h2><ol class="steps"><li>Open this page and type your limit in KB, for example 20.</li><li>Tap "Drop images here" and pick the photo from your gallery. HEIC photos from iPhone are converted automatically.</li><li>Check the new size shown under the file and tap Download.</li></ol>`,
@@ -284,7 +288,17 @@ module.exports = function landings(EXAMS) {
   const ctcSlug = L => L >= 100 ? `${L / 100}-crore` : `${String(L).replace('.', '-')}-lakh`;
   const ctcName = L => L >= 100 ? `${L / 100} Crore` : `${L} Lakh`, ctcShort = L => L >= 100 ? `${L / 100} Cr` : `${L} L`;
   const sd = defs('salary-calculator');
+  // 1 Jan 2027 (AdSense, Basha's "Prepare the fix"): only the 12 common packages keep their own page. The others 301 to the
+  // CTC to In-Hand Salary Calculator, which now carries an in-hand chart for every package (built below with the same calculator code).
+  const ctcRows = [];
   for (const L of CTCS) {
+    const n = C['salary-calculator'].c({ ...sd, ctc: L * 1e5, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc: L * 1e5, reg: 'old' });
+    const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
+    ctcRows.push([CTC_TOP.includes(L) ? `<a href="/${ctcSlug(L)}-ctc-in-hand-salary">₹${ctcName(L)}</a>` : `₹${ctcName(L)}`, n.main[1], o.main[1], row(n, 'Yearly income tax')]);
+    if (!CTC_TOP.includes(L)) MERGED.redirects.push([`/${ctcSlug(L)}-ctc-in-hand-salary`, '/salary-calculator']);
+  }
+  MERGED.html['salary-calculator'] = `<h2>In-hand salary chart, ₹2.5 lakh to ₹1 crore CTC (FY 2026-27)</h2><p>Monthly take-home for common CTC packages with this calculator's default settings. Enter your own CTC above for an exact breakdown; the linked packages have a full page of their own.</p>${table(['CTC', 'In hand / month (new regime)', 'In hand / month (old regime, ₹1.5 lakh deductions)', 'Yearly tax (new regime)'], ctcRows)}<p class="note">Assumptions: basic = 50% of CTC, HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month. Your payslip may differ.</p><p class="src">Last updated: 1 January 2027</p>`;
+  for (const L of CTC_TOP) {
     const ctc = L * 1e5, s = `${ctcSlug(L)}-ctc-in-hand-salary`;
     const n = C['salary-calculator'].c({ ...sd, ctc, reg: 'new' }), o = C['salary-calculator'].c({ ...sd, ctc, reg: 'old' });
     const row = (r, k) => (r.rows.find(x => x[0] === k) || [, '—'])[1];
@@ -309,7 +323,7 @@ ${hikeOK ? `<h2>In-hand salary after a hike</h2>${table(['If your CTC rises by�
       h1: L < 10 ? `${L} LPA In-Hand Salary per Month` : `₹${ctcName(L)} CTC – In-Hand Salary per Month`, nav: ctcShort(L),
       lead: L < 10 ? `${L} LPA in hand salary: about ${n.main[1]} a month from a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.` : `Estimated take-home pay for a ${rs(ctc)} CTC in FY 2026-27. Change any setting below to match your offer letter.`,
       upd: '2026-12-23',
-      answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).` + (L >= 10 && L < 100 && CTCS.includes(L / 10) ? ` Looking for <a href="/${ctcSlug(L / 10)}-ctc-in-hand-salary">${L / 10} LPA (₹${L / 10} lakh)</a> instead?` : ''),
+      answer: `<b>About ${n.main[1]} per month</b> in hand under the new regime (${o.main[1]} under the old regime with ₹1.5 lakh of deductions).` + (L >= 10 && L < 100 && CTC_TOP.includes(L / 10) ? ` Looking for <a href="/${ctcSlug(L / 10)}-ctc-in-hand-salary">${L / 10} LPA (₹${L / 10} lakh)</a> instead?` : ''),
       body: `<h2>Monthly breakdown (new regime)</h2>${table(['Component', 'Amount'], n.rows.slice(0, 7), 'kv')}
 <h2>New vs old regime</h2>${table(['', 'New regime', 'Old regime'], [['Monthly in-hand', n.main[1], o.main[1]], ['Yearly income tax', row(n, 'Yearly income tax'), row(o, 'Yearly income tax')], ['Yearly take-home', row(n, 'Yearly take-home (excluding variable)'), row(o, 'Yearly take-home (excluding variable)')]])}
 <p class="note">Assumptions: basic = 50% of CTC (labour code minimum for basic + DA), HRA 50% of basic, PF 12% on the ₹25,000 wage ceiling, gratuity 4.81% of basic inside CTC, no variable pay, professional tax ₹200/month, FY 2026-27 slabs with standard deduction (₹75,000 new, ₹50,000 old). Your payslip may differ.</p>
@@ -326,7 +340,7 @@ ${hikeOK ? `<h2>In-hand salary after a hike</h2>${table(['If your CTC rises by�
         [`How much of ${L >= 100 ? '1 crore' : L + ' LPA'} reaches my bank account?`, `About ${pct(nIn * 12)} – ${rs(nIn * 12)} a year, or ${n.main[1]} a month – with our default settings in the new regime.`],
         [`Should I choose the old regime at ${L >= 100 ? '1 crore' : L + ' LPA'}?`, nTax === 0 ? 'Usually not: the new regime tax is already nil at this CTC.' : oldWins ? `Only if your yearly deductions are above about ${rs(beD)}. Otherwise the new regime leaves more in hand.` : 'Usually not: at this CTC the new regime leaves more in hand even with large deductions.'],
         ...(hikeOK ? [[`What will my in-hand be after a 10% hike?`, `About ${hikes[0][1]} a month on a CTC of ${rs(ctc * 1.1)}, which is ${hikes[0][2].replace('+', '')} more than now.`]] : [])],
-      rel: CTCS.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
+      rel: CTC_TOP.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
   }
 
   // Height, CGPA and EMI-by-amount pages were merged into their three calculator pages on 28 Dec 2026 (src/merged.js).
