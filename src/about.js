@@ -27,7 +27,7 @@ module.exports = {
 <li>Read the values from the notification you are applying under. Our exam pages list them with a link to the official document, but rules can change between notifications.</li></ul>`,
 
   'compress-pdf': `<h2>Making a PDF fit an upload limit</h2>
-<p>Certificates, mark sheets and ID proofs are usually scanned or photographed, which makes each page a large image. That is why a three-page scan can be several MB while a typed PDF of the same length is tiny. Upload portals often allow only a few hundred KB per document, so the file has to shrink a lot. Resizing a PDF in KB to fit such a limit is exactly what this tool does: type the maximum and it finds the clearest file under it. For the smallest common limit, use the preset page to <a href="/compress-pdf-to-100kb">compress PDF to 100 KB</a>.</p>
+<p>Certificates, mark sheets and ID proofs are usually scanned or photographed, which makes each page a large image. That is why a three-page scan can be several MB while a typed PDF of the same length is tiny. Upload portals often allow only 100–500 KB per document, so the file has to shrink a lot. Resizing a PDF in KB to fit such a limit is exactly what this tool does: type the maximum and it finds the clearest file under it.</p>
 <p>This tool works in two stages. It first tries a lossless clean-up, which keeps text selectable. If the file is still over your limit, it re-saves each page as an image and searches for the highest quality that fits. For a scanned document this looks the same as the original scan, just lighter.</p>
 <h2>Tips for small limits</h2>
 <ul><li><b>Black & white</b> roughly halves the size of scanned text pages, and most portals accept it for certificates.</li>

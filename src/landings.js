@@ -329,6 +329,80 @@ ${hikeOK ? `<h2>In-hand salary after a hike</h2>${table(['If your CTC rises by�
       rel: CTCS.filter(x => x !== L).map(x => [`/${ctcSlug(x)}-ctc-in-hand-salary`, `₹${ctcShort(x)}`]) });
   }
 
-  // Height, CGPA and EMI-by-amount pages were merged into their three calculator pages on 28 Dec 2026 (src/merged.js).
+  // ---------- D. EMI for common loan amounts ----------
+  const emiOf = (p, r, n) => { const i = r / 1200; return i ? p * i * Math.pow(1 + i, n) / (Math.pow(1 + i, n) - 1) : p / n; };
+  const LN = { home: { a: [10, 15, 20, 25, 30, 40, 50, 60, 75, 100], t: [10, 15, 20, 25, 30] }, car: { a: [3, 5, 7, 8, 10, 12, 15], t: [3, 5, 7] }, personal: { a: [1, 2, 3, 5, 7, 10, 15], t: [1, 2, 3, 4, 5] } };
+  const amtLabel = a => a >= 100 ? `${a / 100} Crore` : `${a} Lakh`, amtSlug = a => a >= 100 ? `${a / 100}-crore` : `${a}-lakh`;
+  for (const [type, cfg] of Object.entries(LN)) {
+    const name = LOANS[type][0], rate = LOANS[type][1].rate, defY = LOANS[type][1].yrs[0];
+    for (const a of cfg.a) {
+      const p = a * 1e5, s = `${type}-loan-emi-for-${amtSlug(a)}`;
+      const rates = [rate - 0.5, rate, rate + 0.5, rate + 1];
+      const e0 = emiOf(p, rate, defY * 12), int0 = e0 * defY * 12 - p;
+      P.push({ s, fam: 'emi-' + type, tool: 'emi-calculator', pre: { type, p, rate, yrs: defY },
+        title: `₹${amtLabel(a)} ${name.replace(/\b\w/g, c => c.toUpperCase())} EMI: ${rs(e0)}/Month (${defY} Yrs) – All Tenures`,
+        desc: `EMI on a ₹${amtLabel(a)} ${name.toLowerCase()} is about ${rs(e0)} a month for ${defY} years at ${rate}%. Compare EMIs for every tenure and rate, with total interest.`,
+        h1: `EMI for ₹${amtLabel(a)} ${name}`, nav: `₹${amtLabel(a)}`,
+        lead: `Monthly EMI, total interest and the true cost of a ₹${lakh(p)} ${name.toLowerCase()}. The calculator below is pre-filled – change the rate to your bank's offer.`,
+        answer: `<b>${rs(e0)} per month</b> for ${defY} years at ${rate}% p.a. – total interest ${rs(int0)} on ₹${lakh(p)}.`,
+        body: `<h2>EMI by tenure and interest rate</h2>${table(['Tenure', ...rates.map(r => r + '%')], cfg.t.map(y => [y + (y > 1 ? ' years' : ' year'), ...rates.map(r => rs(emiOf(p, r, y * 12)))]))}
+<h2>Total interest you pay</h2>${table(['Tenure', ...rates.map(r => r + '%')], cfg.t.map(y => [y + (y > 1 ? ' years' : ' year'), ...rates.map(r => rs(emiOf(p, r, y * 12) * y * 12 - p))]))}
+<p class="note">EMI uses the standard reducing-balance formula. ${rate}% is the typical starting rate our calculator uses for a ${name.toLowerCase()}; your rate depends on the lender, your credit score and income. Processing fees are not included in the tables – the calculator below adds them.</p>`,
+        faq: [[`What is the EMI for ₹${amtLabel(a)} ${name.toLowerCase()}?`, `About ${rs(e0)} a month for ${defY} years at ${rate}% p.a. A longer tenure lowers the EMI but raises the total interest – see the tables above.`],
+          [`How can I reduce the interest on this loan?`, `Choose the shortest tenure you can afford, compare lenders' rates, and make part-prepayments – the calculator's prepayment fields show how much you save.`]],
+        rel: cfg.a.filter(x => x !== a).map(x => [`/${type}-loan-emi-for-${amtSlug(x)}`, `₹${amtLabel(x)}`]) });
+    }
+  }
+
+  // ---------- E. CGPA → percentage ----------
+  const F = [['CBSE (Class 10)', 9.5, 0], ['VTU 2015/2017/2018 schemes', 10, -7.5], ['VTU 2022 scheme', 10, 0], ['Anna University', 10, 0]];
+  const cgs = []; for (let x = 50; x <= 100; x++) cgs.push(x / 10);
+  const cgS = x => `${String(x.toFixed(1)).replace('.', '-')}-cgpa-to-percentage`;
+  for (const g of cgs) {
+    const near = cgs.filter(x => Math.abs(x - g) <= 0.55 && x !== g);
+    P.push({ s: cgS(g), fam: 'cgpa', tool: 'cgpa-to-percentage', pre: { cg: g }, top: Math.round(g * 10) % 5 === 0,
+      title: `${g.toFixed(1)} CGPA in Percentage: ${fmt(9.5 * g, 2)}% (CBSE Class 10), VTU & Anna`,
+      desc: `${g.toFixed(1)} CGPA is ${fmt(9.5 * g, 2)}% in CBSE. VTU and Anna University use other formulas – see each value, a nearby-CGPA table and a converter.`,
+      h1: `${g.toFixed(1)} CGPA to Percentage`, nav: g.toFixed(1),
+      lead: `${g.toFixed(1)} CGPA converted with each board's or university's own published formula. Pick yours in the converter below.`,
+      answer: `<b>${g.toFixed(1)} CGPA = ${fmt(9.5 * g, 2)}%</b> in CBSE (9.5 × CGPA). For universities it depends on the regulations – see the table.`,
+      body: `<h2>${g.toFixed(1)} CGPA by board and university</h2>${table(['Board / university', 'Formula', 'Percentage'], F.map(([n, a, b]) => [n, b ? `(CGPA − ${-b / a}) × ${a}` : `${a} × CGPA`, fmt(Math.max(a * g + b, 0), 2) + '%']))}
+<h2>Nearby CGPA values (CBSE)</h2>${table(['CGPA', 'Percentage'], near.map(x => [`<a href="/${cgS(x)}">${x.toFixed(1)}</a>`, fmt(9.5 * x, 2) + '%']))}
+<p class="note">If your grade sheet or university prints a different conversion formula, use that one – choose "Custom" in the converter. Mumbai University and other universities publish their own rules.</p>`,
+      faq: [[`What is ${g.toFixed(1)} CGPA in percentage?`, `${fmt(9.5 * g, 2)}% using CBSE's 9.5 × CGPA rule, ${fmt(10 * g, 2)}% where the rule is CGPA × 10 (VTU 2022 scheme, Anna University).`],
+        [`How do I convert ${g.toFixed(1)} CGPA for my university?`, `Use the formula printed on your grade sheet or in your university's regulations. Choose your board or university in the converter above, or pick “Custom” and enter the formula.`]],
+      rel: cgs.filter(x => x !== g && (x * 10) % 5 === 0).map(x => [`/${cgS(x)}`, x.toFixed(1)]) });
+  }
+
+  // ---------- F. Height: cm → feet & inches, and feet+inches → cm ----------
+  const CM0 = 135, CM1 = 210, TI0 = 54, TI1 = 80;
+  const ftin = cm => { const inch = cm / 2.54, ft = Math.floor(inch / 12), r = inch - ft * 12; return r >= 11.95 ? [ft + 1, 0] : [ft, Math.round(r * 10) / 10]; };
+  for (let cm = CM0; cm <= CM1; cm++) {
+    const [ft, inch] = ftin(cm), s = `${cm}-cm-in-feet`;
+    const near = []; for (let x = cm - 8; x <= cm + 8; x++) near.push(x);
+    P.push({ s, fam: 'cm', tool: 'height-converter', pre: { val: cm, def: ['cm', 'ft'], ft, inch: Math.round(inch) }, top: cm >= 150 && cm <= 190 && cm % 5 === 0,
+      title: `${cm} cm in Feet and Inches (${ft}′${fmt(inch, 1)}″) – Height Chart & Converter`,
+      desc: `${cm} cm is ${ft} feet ${fmt(inch, 1)} inches. See a height chart from ${cm - 8} to ${cm + 8} cm in feet, inches and metres, and convert any height instantly.`,
+      h1: `${cm} cm in Feet and Inches`, nav: `${cm} cm`,
+      lead: `${cm} centimetres converted to feet and inches, with nearby heights.`,
+      answer: `<b>${cm} cm = ${ft} ft ${fmt(inch, 1)} in</b> (${fmt(cm / 30.48, 2)} feet, ${fmt(cm / 2.54, 1)} inches, ${fmt(cm / 100, 2)} m).`,
+      body: `<h2>Height chart: ${cm - 8}–${cm + 8} cm</h2>${table(['Centimetres', 'Feet and inches', 'Metres'], near.map(x => { const [f, i] = ftin(x); const c = x === cm ? `<b>${x} cm</b>` : x >= CM0 && x <= CM1 ? `<a href="/${x}-cm-in-feet">${x} cm</a>` : x + ' cm'; return [c, x === cm ? `<b>${f} ft ${fmt(i, 1)} in</b>` : `${f} ft ${fmt(i, 1)} in`, (x / 100).toFixed(2)]; }))}
+<p class="note">1 inch = 2.54 cm exactly, and 1 foot = 12 inches = 30.48 cm.</p>`,
+      faq: [[`How tall is ${cm} cm in feet?`, `${cm} cm is ${ft} feet ${fmt(inch, 1)} inches, or ${fmt(cm / 30.48, 2)} feet.`], [`How do I convert cm to feet?`, `Divide by 2.54 to get inches, then divide by 12: the whole number is feet and the remainder is inches.`]],
+      rel: [150, 155, 160, 165, 170, 175, 180, 185, 190].filter(x => x !== cm).map(x => [`/${x}-cm-in-feet`, `${x} cm`]) });
+  }
+  for (let ti = TI0; ti <= TI1; ti++) {
+    const ft = Math.floor(ti / 12), inch = ti % 12, cm = ti * 2.54, s = `${ft}-feet-${inch}-inches-in-cm`;
+    P.push({ s, fam: 'ftin', tool: 'height-converter', pre: { ft, inch, val: Math.round(cm * 10) / 10 }, top: ti >= 58 && ti <= 72 && ti % 2 === 0,
+      title: `${ft} Feet ${inch} Inches in cm (${fmt(cm, 1)} cm) – Height Chart & Converter`,
+      desc: `${ft}′${inch}″ is ${fmt(cm, 2)} cm (${fmt(cm / 100, 2)} m). See a height chart of nearby heights in cm and metres, and convert any height instantly.`,
+      h1: `${ft} Feet ${inch} Inches in cm`, nav: `${ft}′${inch}″`,
+      lead: `${ft}′${inch}″ converted to centimetres and metres.`,
+      answer: `<b>${ft} ft ${inch} in = ${fmt(cm, 2)} cm</b> (${ti} inches, ${fmt(cm / 100, 2)} m).`,
+      body: `<h2>Height chart in cm</h2>${table(['Feet and inches', 'Centimetres', 'Metres'], [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(d => ti + d).filter(x => x >= TI0 && x <= TI1).map(x => { const lbl = `${Math.floor(x / 12)} ft ${x % 12} in`; return [x === ti ? `<b>${lbl}</b>` : `<a href="/${Math.floor(x / 12)}-feet-${x % 12}-inches-in-cm">${lbl}</a>`, x === ti ? `<b>${fmt(x * 2.54, 2)} cm</b>` : fmt(x * 2.54, 2) + ' cm', (x * 0.0254).toFixed(2)]; }))}
+<p class="note">Formula: (feet × 12 + inches) × 2.54 = centimetres.</p>`,
+      faq: [[`What is ${ft} feet ${inch} inches in cm?`, `${fmt(cm, 2)} cm.`], [`How do I convert feet and inches to cm?`, `Multiply the feet by 12, add the inches, then multiply by 2.54. For ${ft}′${inch}″: (${ft} × 12 + ${inch}) × 2.54 = ${fmt(cm, 2)} cm.`]],
+      rel: [58, 60, 62, 64, 66, 68, 70, 72].filter(x => x !== ti).map(x => [`/${Math.floor(x / 12)}-feet-${x % 12}-inches-in-cm`, `${Math.floor(x / 12)}′${x % 12}″`]) });
+  }
   return P;
 };
